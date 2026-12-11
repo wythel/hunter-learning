@@ -25,7 +25,7 @@ describe('booksForLevel', () => {
   it('returns level-3 books sorted by number, and [] for a level with no books', () => {
     const nums = booksForLevel(3).map(b => b.number);
     expect(nums).toEqual([...nums].sort((a, b) => a - b));
-    expect(nums.length).toBeGreaterThanOrEqual(5);
+    expect(nums).toEqual([1, 2, 3, 4, 5, 6]);
     expect(booksForLevel(2)).toEqual([]);
   });
 });

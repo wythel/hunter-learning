@@ -23,6 +23,18 @@
 - **看圖選字類**（`word-hunt`、`english-match`）：選項按鈕只顯示文字；`buildChoices(question, pool, difficulty)` 產生 4 選項。困難模式的干擾字來自 `src/utils/data/confusables.js`（`EN_CONFUSABLES` + `pickHardDistractors`）——拼字/發音相近的真實字，讓小朋友不能只靠拼音排除。中文模式查無相近字會自動退回隨機。**新增英文單字時記得在 `EN_CONFUSABLES` 補 ≥3 個相近字**——`utils.confusables.test.js` 會斷言字池每個英文字都有涵蓋。
 - **計時模式**：`Settings` 展開 `TIMED_SETTING`，`Game` 用 `useCountdown` + `<TimeBar>`。
 
+## 閱讀小書（`reading-quiz`）
+
+給 Hunter 練 PM Level 3 閱讀理解：他自己大聲讀、家長在旁邊點他讀錯的字（點字＝念出來＋記錯），讀完答 4 題理解題。
+設計在 `dev-docs/superpowers/specs/2026-12-11-reading-quiz-design.md`。
+
+- 書在 `src/games/reading-quiz/books.js`。b1/b2/b3/b5/b6 是家長自己做的書，**文字照原 PDF 一字不改**；b4 是補缺號寫的。
+- 插圖放 **`public/reading/<bookId>/p<n>.webp`**（p0 封面、p1–p15），檔名固定不 hash，所以部署清 `docs/assets/` 時不用管它們。
+  `books.test` 會檢查每本書的圖都在、且 ≤ 60KB。新書的圖：`cwebp -q 72 -resize 800 0`，超過就降 q。
+- 這是**全站第一個用 localStorage 的遊戲**（key `hunter.reading.v1`，`src/utils/readingLog.js`），存弱點字與每次成績。
+  讀取時逐筆過濾壞資料，存取都包 try/catch（Safari 無痕會丟例外）。改格式要升版號。
+- 家長看的紀錄頁是第三條 route：`/reading-quiz/log`。
+
 ## Pokémon 圖鑑機主題（2026-09 全站換膚）
 
 全站視覺是一台紅色 Pokédex。設計與決策紀錄在 `dev-docs/superpowers/specs/2026-09-06-pokemon-theme-design.md`。
@@ -33,11 +45,11 @@
 - **`DexStrip`** — 26px 紅色頂條，放在每個遊戲畫面 `<GameLayout>` 的第一個 child。
   `props: { onBack, progress?, right? }`；`right` 給計時模式塞 `<TimeBar>`。
   **26px 高度是 load-bearing**：遊戲畫面是 `height:100dvh` + `overflow:hidden`，頂條長高就會把遊戲擠出畫面。有測試守著。
-- **`utils/pokemonRoster.js`** — 17 個遊戲對寶可夢的唯一真實來源（`path`／`id`／中文名／卡片色）。
+- **`utils/pokemonRoster.js`** — 18 個遊戲對寶可夢的唯一真實來源（`path`／`id`／中文名／卡片色）。
   **新增遊戲時必須補一筆**，否則 `Lobby` 會在 `rosterByPath[path]` 解構時整頁白掉。
-  `utils.pokemonRoster.test.js` 硬寫了 17 組對照，改配對要連測試一起改（刻意的）。
+  `utils.pokemonRoster.test.js` 硬寫了 18 組對照，改配對要連測試一起改（刻意的）。
 - **`utils/pokemon.js`** — `pokemonSprite(id)` 是 96×96 經典 sprite（約 600 bytes，大廳卡片與小圖示用）；
-  `pokemonArtwork(id)` 是官方 artwork（115–200KB，hero 與對戰畫面用）。大廳 17 張若用 artwork 會是 2.2MB，別換。
+  `pokemonArtwork(id)` 是官方 artwork（115–200KB，hero 與對戰畫面用）。大廳 18 張若用 artwork 會是 2.3MB，別換。
 
 ### 返回守衛（誤觸返回手勢不會踢掉整局）
 
@@ -45,7 +57,7 @@
 在進遊戲時往 `history` 疊一個「哨兵」entry——複製 router 寫的 `state`（`usr`/`key`/`idx`）再蓋一個標記，
 **網址一個字都不改**，所以 HashRouter 完全不會察覺。返回手勢先吃掉哨兵，hook 攔到 `popstate` 後補回哨兵並跳 `ExitConfirm`。
 
-- 掛在 `DexStrip` 裡，所以 **17 個 `Game.jsx` 都不用改**；`DexStrip` 只在遊戲進行中出現，正好就是該擋的區間。
+- 掛在 `DexStrip` 裡，所以 **18 個 `Game.jsx` 都不用改**；`DexStrip` 只在遊戲進行中出現，正好就是該擋的區間。
 - `DexStrip` 的 ← 按鈕也走同一個確認框。
 - `ResultScreen` 掛載時呼叫 `releaseBackGuard()` 收掉哨兵，否則結算畫面第一次滑返回會「沒反應」。
   加新的結束畫面（不走 `ResultScreen` 的）記得也要收。
@@ -96,8 +108,8 @@ build 看起來正常但 3D 場景會在執行期壞掉。正確做法是遞移�
 - Commit 訊息：英文祈使句、無 conventional-commit 前綴（例：`Add 3-note mode to note-staff game`）
 - 測試在 `hunter-learning/src/test/`（vitest + @testing-library/react），命名如 `games.<name>.useGame.test.js`
 - 改 UI 文案/樣式時同步更新對應的 UI 測試——它們斷言實際文字與 inline style
-- **`npm run lint` 本來就有 275 個 problems（272 errors）**，散在既有遊戲檔裡。
-  標準是「不要比 275 多」，不是「零錯誤」。其中大量 `'motion' is defined but never used`
+- **`npm run lint` 本來就有 277 個 problems（274 errors）**，散在既有遊戲檔裡。
+  標準是「不要比 277 多」，不是「零錯誤」。其中大量 `'motion' is defined but never used`
   是誤報——這個專案的 flat ESLint config 沒有 `jsx-uses-vars`，認不得 `<motion.div>` 這種用法，**不要把 import 刪掉**。
 - 用瀏覽器目視驗證時注意：**面板隱藏時 `requestAnimationFrame` 會暫停**，framer-motion 的進場動畫會凍結在
   `opacity: 0`，畫面看起來像是空的。那是量測環境的假象，不是 bug——先把面板叫到前景再截圖。

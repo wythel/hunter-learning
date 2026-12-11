@@ -1,6 +1,7 @@
 // 閱讀小書題庫：Ben, Mia & Pip 系列（PM Level 3）。
-// b1/b2/b3/b5/b6 是家長自己做的書——文字照原書 PDF 一字不改（含彎引號與換行），
-// 插圖從 PDF 抽出放在 public/reading/<id>/p<n>.webp（p0 封面、p1–p15 故事頁）。
+// b1/b2/b3/b5/b6 是家長自己做的書——文字照原書 PDF 一字不改（含彎引號與換行），插圖從 PDF 抽出。
+// b4 是補缺號寫的（家長審過文字），插圖用 Higgsfield nano_banana_3、以 b1/b2/b6 的角色圖當參考生成；
+// 兩種都放在 public/reading/<id>/p<n>.webp（p0 封面、p1–p15 故事頁）。
 //
 // 題目：choice 的 pages 是答案所在的那一頁；order 的 pages 是三頁的正確先後。
 // textOnly = 只看插圖答不出來、要讀了文字才知道（每本至少一題）。
@@ -101,6 +102,35 @@ export const BOOKS = [
       choice('q3', 'Who got the kite out of the tree?', 13, false,
         [['dad', '👨', 'Dad'], ['mia', '👧', 'Mia'], ['ben', '👦', 'Ben']]),
       order('q4', [4, 10, 13]),
+    ],
+  },
+  {
+    id: 'b4', number: 4, level: 3, title: 'Will It Float?',
+    pages: [
+      { lines: ['Ben and Mia have a big tub of water.'], emoji: '🪣' },
+      { lines: ['“Look at my pumpkin!”', 'said Ben.'], emoji: '🎃' },
+      { lines: ['“It is big,” said Mia.', '“It will go down.”'], emoji: '👧' },
+      { lines: ['Ben puts the pumpkin', 'in the water.'], emoji: '💧' },
+      { lines: ['Oh! It did not go down.', 'The pumpkin floats!'], emoji: '🎃' },
+      { lines: ['Mia gets a little rock.'], emoji: '🪨' },
+      { lines: ['Mia puts the rock in the water.'], emoji: '💧' },
+      { lines: ['Down, down, down it goes.'], emoji: '⬇️' },
+      { lines: ['Ben gets a red apple.'], emoji: '🍎' },
+      { lines: ['The apple floats too!'], emoji: '🍎' },
+      { lines: ['Then Pip comes to the tub.'], emoji: '🐶' },
+      { lines: ['Pip looks at the pumpkin.'], emoji: '👀' },
+      { lines: ['Splash!', 'Pip jumps in the tub!'], emoji: '💦' },
+      { lines: ['“Pip can float too!”', 'said Ben.'], emoji: '🐶' },
+      { lines: ['“Silly Pip!', 'Now we are all wet!”'], emoji: '😂' },
+    ],
+    questions: [
+      choice('q1', 'What did Mia think the pumpkin would do?', 3, true,
+        [['down', '⬇️', 'go down'], ['float', '🛟', 'float'], ['pop', '💥', 'pop']]),
+      choice('q2', 'What went down?', 8, false,
+        [['rock', '🪨', 'the rock'], ['pumpkin', '🎃', 'the pumpkin'], ['apple', '🍎', 'the apple']]),
+      choice('q3', 'Who jumped in the tub?', 13, false,
+        [['pip', '🐶', 'Pip'], ['ben', '👦', 'Ben'], ['mia', '👧', 'Mia']]),
+      order('q4', [4, 7, 13]),
     ],
   },
   {
