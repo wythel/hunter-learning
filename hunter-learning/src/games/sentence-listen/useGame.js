@@ -7,7 +7,7 @@ import { SENTENCES, FILLER_WORDS, toWords } from './data';
 
 const DISTRACTORS = 3;
 
-// 困難模式：句中單字的拼字/發音相近字優先，不夠再用後備字補滿。
+// 干擾字：句中單字的拼字/發音相近字優先，不夠再用後備字補滿。
 // 干擾字不能和句中任何字相同，否則會出現「兩張一樣的卡，只有一張能按」。
 export function pickDistractors(words, n = DISTRACTORS) {
   const inSentence = new Set(words.map(w => w.toLowerCase()));
@@ -26,18 +26,17 @@ export function pickDistractors(words, n = DISTRACTORS) {
   return picked.slice(0, n);
 }
 
-export function buildTiles(sentence, difficulty) {
+export function buildTiles(sentence) {
   const words = toWords(sentence.en);
-  const extra = difficulty === 'hard' ? pickDistractors(words) : [];
-  return shuffle([...words, ...extra]).map((word, id) => ({ id, word, used: false }));
+  return shuffle([...words, ...pickDistractors(words)]).map((word, id) => ({ id, word, used: false }));
 }
 
-export function useGame({ count, difficulty = 'easy' }) {
-  const [questions] = useState(() => shuffle(SENTENCES[difficulty] || SENTENCES.easy).slice(0, count));
+export function useGame({ count }) {
+  const [questions] = useState(() => shuffle(SENTENCES).slice(0, count));
   const total       = questions.length;
 
   const [currentQ, setCurrentQ] = useState(0);
-  const [tiles, setTiles]       = useState(() => buildTiles(questions[0], difficulty));
+  const [tiles, setTiles]       = useState(() => buildTiles(questions[0]));
   const [placed, setPlaced]     = useState(0);       // 已依序放對幾個字
   const [wrongId, setWrongId]   = useState(null);    // 剛按錯的字卡(閃紅)
   const [solved, setSolved]     = useState(false);   // 本題完成
@@ -104,12 +103,12 @@ export function useGame({ count, difficulty = 'easy' }) {
     } else {
       mistakesThisQ.current = 0;
       setCurrentQ(nextQ);
-      setTiles(buildTiles(questions[nextQ], difficulty));
+      setTiles(buildTiles(questions[nextQ]));
       setPlaced(0);
       setSolved(false);
     }
     locked.current = false;
-  }, [tiles, target, placed, solved, sentence, questions, currentQ, total, difficulty, sound, speak, startTime]);
+  }, [tiles, target, placed, solved, sentence, questions, currentQ, total, sound, speak, startTime]);
 
   return {
     sentence, target, tiles, placed, wrongId, solved,

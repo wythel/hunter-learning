@@ -4,19 +4,9 @@ import SettingsPage from '../../components/SettingsPage';
 
 export default function SentenceListenSettings() {
   const navigate = useNavigate();
-  const [count, setCount]           = useState(10);
-  const [difficulty, setDifficulty] = useState('easy');
+  const [count, setCount] = useState(10);
 
   const settings = [
-    {
-      label: '難度',
-      options: [
-        { value: 'easy', icon: '🌱', text: '簡單', sub: '3–4 個字' },
-        { value: 'hard', icon: '🔥', text: '困難', sub: '5–6 字＋干擾字' },
-      ],
-      selected: difficulty,
-      onChange: setDifficulty,
-    },
     {
       label: '題數',
       options: [
@@ -34,7 +24,7 @@ export default function SentenceListenSettings() {
       title="英文聽句"
       icon="👂"
       settings={settings}
-      onStart={() => navigate('/sentence-listen/play', { state: { count, difficulty } })}
+      onStart={() => navigate('/sentence-listen/play', { state: { count } })}
     />
   );
 }

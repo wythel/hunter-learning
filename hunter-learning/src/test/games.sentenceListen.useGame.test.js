@@ -25,20 +25,18 @@ async function tapSentence(result) {
 }
 
 describe('sentence-listen data', () => {
-  it('easy sentences are 3–4 words, hard are 5–6 (grade 1 length)', () => {
-    for (const s of SENTENCES.easy) expect(toWords(s.en).length).toBeGreaterThanOrEqual(3);
-    for (const s of SENTENCES.easy) expect(toWords(s.en).length).toBeLessThanOrEqual(4);
-    for (const s of SENTENCES.hard) expect(toWords(s.en).length).toBeGreaterThanOrEqual(5);
-    for (const s of SENTENCES.hard) expect(toWords(s.en).length).toBeLessThanOrEqual(6);
+  it('sentences are 5–6 words (grade 1 length)', () => {
+    for (const s of SENTENCES) expect(toWords(s.en).length).toBeGreaterThanOrEqual(5);
+    for (const s of SENTENCES) expect(toWords(s.en).length).toBeLessThanOrEqual(6);
   });
 
   it('has enough sentences for the 15-question setting', () => {
-    expect(SENTENCES.easy.length).toBeGreaterThanOrEqual(15);
-    expect(SENTENCES.hard.length).toBeGreaterThanOrEqual(15);
+    expect(SENTENCES.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(SENTENCES.map(s => s.en)).size).toBe(SENTENCES.length);
   });
 
   it('sentences carry no punctuation and every one has a translation', () => {
-    for (const s of [...SENTENCES.easy, ...SENTENCES.hard]) {
+    for (const s of SENTENCES) {
       expect(s.en).toMatch(/^[A-Za-z' ]+$/);
       expect(s.zh.length).toBeGreaterThan(0);
     }
@@ -50,18 +48,13 @@ describe('sentence-listen data', () => {
 });
 
 describe('tiles', () => {
-  it('easy: tiles are exactly the sentence words', () => {
-    const tiles = buildTiles({ en: 'I see a cat' }, 'easy');
-    expect(tiles.map(t => t.word).sort()).toEqual(['I', 'a', 'cat', 'see'].sort());
-  });
-
-  it('hard: adds 3 distractors that are not in the sentence', () => {
+  it('adds 3 distractors that are not in the sentence', () => {
     const words = toWords('The cat is on the bed');
     const extra = pickDistractors(words);
     expect(extra).toHaveLength(3);
     for (const d of extra) expect(words).not.toContain(d);
     expect(new Set(extra).size).toBe(3);
-    expect(buildTiles({ en: 'The cat is on the bed' }, 'hard')).toHaveLength(9);
+    expect(buildTiles({ en: 'The cat is on the bed' })).toHaveLength(9);
   });
 });
 

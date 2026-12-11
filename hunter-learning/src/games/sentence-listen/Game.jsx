@@ -32,13 +32,13 @@ const listenBtn = {
 export default function SentenceListenGame() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { count = 10, difficulty = 'easy' } = location.state || {};
+  const { count = 10 } = location.state || {};
 
   const {
     sentence, target, tiles, placed, wrongId, solved,
     currentQ, total, stats, wrongTaps, phase, elapsedSec,
     handleTile, play,
-  } = useGame({ count, difficulty });
+  } = useGame({ count });
 
   if (phase === 'result') {
     const stars = starsFromStats(stats.missed, total);
@@ -51,7 +51,7 @@ export default function SentenceListenGame() {
           { icon: '❌', label: '按錯次數', value: `${wrongTaps} 次` },
           { icon: '⏱️', label: '時間',     value: `${elapsedSec} 秒` },
         ]}
-        onRetry={() => navigate('/sentence-listen/play', { state: { count, difficulty } })}
+        onRetry={() => navigate('/sentence-listen/play', { state: { count } })}
         onMenu={() => navigate('/sentence-listen')}
         onLobby={() => navigate('/')}
       />
