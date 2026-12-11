@@ -3,8 +3,8 @@ import { POKEMON_ROSTER, rosterByPath } from '../utils/pokemonRoster';
 import { pokemonSprite, pokemonArtwork } from '../utils/pokemon';
 
 describe('pokemonRoster', () => {
-  it('covers all 17 games', () => {
-    expect(POKEMON_ROSTER).toHaveLength(17);
+  it('covers all 18 games', () => {
+    expect(POKEMON_ROSTER).toHaveLength(18);
   });
 
   it('every entry has path, id, name and color', () => {
@@ -18,13 +18,13 @@ describe('pokemonRoster', () => {
 
   it('paths are unique', () => {
     const paths = POKEMON_ROSTER.map(e => e.path);
-    expect(new Set(paths).size).toBe(17);
+    expect(new Set(paths).size).toBe(18);
   });
 
   // 撞色會讓大廳兩張卡分不出來，spec 明確要求手動偏移
   it('colors are unique', () => {
     const colors = POKEMON_ROSTER.map(e => e.color.toUpperCase());
-    expect(new Set(colors).size).toBe(17);
+    expect(new Set(colors).size).toBe(18);
   });
 
   it('rosterByPath indexes by path', () => {
@@ -32,9 +32,9 @@ describe('pokemonRoster', () => {
     expect(rosterByPath['/note-staff'].id).toBe(39);
   });
 
-  // These 17 game-to-Pokémon mappings are a documented design decision (spec).
+  // These 18 game-to-Pokémon mappings are a documented design decision (spec).
   // Any change here must be intentional; hardcoded expectations catch accidental changes.
-  it('all 17 game-to-Pokémon mappings are correct', () => {
+  it('all 18 game-to-Pokémon mappings are correct', () => {
     const expectedMapping = {
       '/math-battle': 25,
       '/chain-math': 82,
@@ -53,6 +53,7 @@ describe('pokemonRoster', () => {
       '/solar-system': 120,
       '/sentence-listen': 441,
       '/word-picture': 201,
+      '/reading-quiz': 63,
     };
 
     for (const [path, expectedId] of Object.entries(expectedMapping)) {

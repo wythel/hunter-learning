@@ -25,6 +25,7 @@ const GAMES = [
   { path: '/solar-system',  title: '太陽系',     desc: '認識八大行星！' },
   { path: '/sentence-listen', title: '英文聽句', desc: '聽句子排單字！' },
   { path: '/word-picture',  title: '看字選圖',   desc: '讀字找圖片！' },
+  { path: '/reading-quiz',  title: '閱讀小書',   desc: '讀故事、答問題！' },
 ];
 
 function hexToRgb(hex) {

@@ -59,3 +59,19 @@ describe('SettingsPage hero', () => {
     expect(screen.getByText('⚔️')).toBeInTheDocument();
   });
 });
+
+describe('SettingsPage footer', () => {
+  it('renders an optional footer above the start button', () => {
+    render(
+      <MantineProvider>
+        <MemoryRouter initialEntries={['/x']}>
+          <SettingsPage title="T" icon="⚔️" settings={settings} onStart={vi.fn()}
+            footer={<div>下一本：Where Is Pip?</div>} />
+        </MemoryRouter>
+      </MantineProvider>
+    );
+    const footer = screen.getByText('下一本：Where Is Pip?');
+    const start = screen.getByText(/開始挑戰/);
+    expect(footer.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

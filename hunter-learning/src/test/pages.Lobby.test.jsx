@@ -66,6 +66,7 @@ describe('Lobby page', () => {
     expect(screen.getByText('太陽系')).toBeInTheDocument();
     expect(screen.getByText('英文聽句')).toBeInTheDocument();
     expect(screen.getByText('看字選圖')).toBeInTheDocument();
+    expect(screen.getByText('閱讀小書')).toBeInTheDocument();
   });
 
   it('renders game descriptions', () => {
@@ -78,7 +79,7 @@ describe('Lobby page', () => {
   it('renders a pokemon sprite for every game', () => {
     const { container } = renderLobby();
     const sprites = container.querySelectorAll('img[data-pokemon]');
-    expect(sprites).toHaveLength(17);
+    expect(sprites).toHaveLength(18);
   });
 
   it('points each sprite at the small classic sprite url', () => {
@@ -104,7 +105,7 @@ describe('Lobby page', () => {
     // silently rendering chain-math's pokemon) would still pass both. GAMES
     // (this file's rendering order, in Lobby.jsx) and POKEMON_ROSTER (../utils/
     // pokemonRoster) are hand-authored in the same path order, so the Nth
-    // rendered card is always the Nth roster entry — pin every one of the 17.
+    // rendered card is always the Nth roster entry — pin every one of the 18.
     const { container } = renderLobby();
     const sprites = [...container.querySelectorAll('img[data-pokemon]')];
     expect(sprites).toHaveLength(POKEMON_ROSTER.length);

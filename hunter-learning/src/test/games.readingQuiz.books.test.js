@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BOOKS, booksForLevel, toTokens, pageImage, wordCount } from '../games/reading-quiz/books';
 
-const PUBLIC = path.resolve(__dirname, '../../public/reading');
+// vitest 從 hunter-learning/ 執行
+const PUBLIC = path.resolve('public/reading');
 
 describe('toTokens', () => {
   it('keeps punctuation in the text but not in the word', () => {

@@ -35,6 +35,9 @@ import SentenceListenSettings from './games/sentence-listen/Settings';
 import SentenceListenGame     from './games/sentence-listen/Game';
 import WordPictureSettings from './games/word-picture/Settings';
 import WordPictureGame     from './games/word-picture/Game';
+import ReadingQuizSettings from './games/reading-quiz/Settings';
+import ReadingQuizGame     from './games/reading-quiz/Game';
+import ReadingLogPage      from './games/reading-quiz/ReadingLog';
 
 export default function App() {
   return (
@@ -81,6 +84,9 @@ export default function App() {
         <Route path="/sentence-listen/play" element={<SentenceListenGame />} />
         <Route path="/word-picture"         element={<WordPictureSettings />} />
         <Route path="/word-picture/play"    element={<WordPictureGame />} />
+        <Route path="/reading-quiz"         element={<ReadingQuizSettings />} />
+        <Route path="/reading-quiz/play"    element={<ReadingQuizGame />} />
+        <Route path="/reading-quiz/log"     element={<ReadingLogPage />} />
       </Routes>
     </HashRouter>
   );

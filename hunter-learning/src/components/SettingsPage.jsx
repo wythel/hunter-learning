@@ -7,7 +7,7 @@ import DexFrame from '../components/DexFrame';
 import { rosterByPath } from '../utils/pokemonRoster';
 import { pokemonArtwork } from '../utils/pokemon';
 
-export default function SettingsPage({ title, icon, settings, onStart }) {
+export default function SettingsPage({ title, icon, settings, onStart, footer }) {
   const navigate = useNavigate();
   const location = useLocation();
   const entry = rosterByPath[location.pathname];
@@ -83,6 +83,8 @@ export default function SettingsPage({ title, icon, settings, onStart }) {
                 {settings.map((s, i) => <OptionGroup key={i} {...s} />)}
               </Stack>
             </div>
+
+            {footer}
 
             {/* Start button */}
             <motion.button
