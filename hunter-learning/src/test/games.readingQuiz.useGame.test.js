@@ -19,7 +19,7 @@ vi.mock('../utils/math', async () => {
   return { ...actual, delay: () => Promise.resolve() };
 });
 
-import { useGame } from '../games/reading-quiz/useGame';
+import { useGame, prepQuestion } from '../games/reading-quiz/useGame';
 
 // 3 頁、12 個字；兩題：一題選擇、一題排序
 const BOOK = {
@@ -198,5 +198,40 @@ describe('useGame (reading-quiz) — result', () => {
     act(() => { result.current.tapWord('0-0-1', 'can'); });
     unmount();
     expect(recordSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('useGame (reading-quiz) — review fixes', () => {
+  it('a second tap while locked does not move the chosen option', async () => {
+    const { result } = render();
+    await toQuiz(result);
+    act(() => { result.current.answerChoice('cat'); });
+    act(() => { result.current.answerChoice('dog'); });   // 900ms 內又點錯的
+    expect(result.current.chosen).toBe('cat');
+  });
+
+  it('while waiting for look-back, tapping another option keeps the wrong pick marked', async () => {
+    const { result } = render();
+    await toQuiz(result);
+    await act(async () => { await result.current.answerChoice('dog'); });
+    expect(result.current.feedback).toBe('wrong');
+    act(() => { result.current.answerChoice('cat'); });
+    expect(result.current.chosen).toBe('dog');
+  });
+
+  it('closing look-back clears the chosen option', async () => {
+    const { result } = render();
+    await toQuiz(result);
+    await act(async () => { await result.current.answerChoice('dog'); });
+    act(() => { result.current.openLookback(); });
+    act(() => { result.current.closeLookback(); });
+    expect(result.current.chosen).toBe(null);
+  });
+
+  it('an order question never starts already in the right order', () => {
+    const q = { type: 'order', pages: [4, 10, 14] };
+    for (let i = 0; i < 200; i++) {
+      expect(prepQuestion(q).orderChoices).not.toEqual([4, 10, 14]);
+    }
   });
 });

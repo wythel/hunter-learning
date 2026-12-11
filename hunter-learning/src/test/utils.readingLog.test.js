@@ -38,6 +38,18 @@ describe('loadLog', () => {
     expect(loadLog()).toEqual(emptyLog());
   });
 
+  it('drops malformed sessions and word entries instead of crashing later', () => {
+    localStorage.setItem(LOG_KEY, JSON.stringify({
+      words: { cat: null, dog: { misses: '1', lastDate: '2026-12-01' }, sun: { misses: 2, lastDate: '2026-12-02' } },
+      sessions: [null, 'x', { accuracy: 0.9 }, { bookId: 'b1', date: '2026-12-02', accuracy: 0.95, comp: 3, compMax: 4, passed: true }],
+    }));
+    const log = loadLog();
+    expect(Object.keys(log.words)).toEqual(['sun']);
+    expect(log.sessions.map(s => s.bookId)).toEqual(['b1']);
+    expect(() => pickBook([{ id: 'b1', number: 1 }], log)).not.toThrow();
+    expect(weakWords(log).map(w => w.word)).toEqual(['sun']);
+  });
+
   it('returns an empty log when storage throws on read', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied'); });
     expect(loadLog()).toEqual(emptyLog());

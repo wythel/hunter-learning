@@ -85,7 +85,8 @@ function Speaker({ label, onClick }) {
   );
 }
 
-function ChoiceQuestion({ g, chosen, onChoose }) {
+function ChoiceQuestion({ g }) {
+  const { chosen } = g;
   const q = g.question;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
@@ -95,7 +96,7 @@ function ChoiceQuestion({ g, chosen, onChoose }) {
         const showWrong = (g.feedback === 'wrong' || g.feedback === 'reveal') && chosen === o.id && !isAnswer;
         return (
           <div key={o.id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <MotionButton whileTap={{ scale: 0.96 }} onClick={() => onChoose(o.id)} style={{
+            <MotionButton whileTap={{ scale: 0.96 }} onClick={() => g.answerChoice(o.id)} style={{
               flex: 1, display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px',
               borderRadius: 18, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
               background: 'rgba(10,22,38,0.85)', color: '#e6edf3', fontSize: 22, fontWeight: 800,
@@ -160,10 +161,8 @@ function Lookback({ g }) {
 }
 
 function Quiz({ g }) {
-  const [chosen, setChosen] = useState(null);
   const q = g.question;
   if (g.lookback) return <Lookback g={g} />;
-  const choose = (id) => { setChosen(id); g.answerChoice(id); };
   return (
     <>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', width: '100%' }}>
@@ -175,7 +174,7 @@ function Quiz({ g }) {
           照故事的順序，依序點三張圖 👆
         </div>
       )}
-      {q.type === 'choice' ? <ChoiceQuestion g={g} chosen={chosen} onChoose={choose} /> : <OrderQuestion g={g} />}
+      {q.type === 'choice' ? <ChoiceQuestion g={g} /> : <OrderQuestion g={g} />}
       {g.feedback === 'wrong' && (
         <MotionButton whileTap={{ scale: 0.96 }} onClick={g.openLookback} style={{ ...navBtn(true), flex: 'none', width: '100%' }}>
           回去找找看 📖

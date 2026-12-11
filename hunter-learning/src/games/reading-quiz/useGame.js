@@ -23,10 +23,18 @@ const pageRange = (pages) => {
 
 export const lookbackPages = (q) => (q.type === 'order' ? pageRange(q.pages) : [...q.pages]);
 
-function prepQuestion(q) {
+// 排序題的縮圖不能一開始就排好（3 張有 1/6 機率），否則等於送答案
+function shuffleOrder(pages) {
+  if (pages.length < 2) return [...pages];
+  let out;
+  do { out = shuffle(pages); } while (out.every((p, i) => p === pages[i]));
+  return out;
+}
+
+export function prepQuestion(q) {
   return {
     options: q.type === 'choice' ? shuffle(q.options) : [],
-    orderChoices: q.type === 'order' ? shuffle(q.pages) : [],
+    orderChoices: q.type === 'order' ? shuffleOrder(q.pages) : [],
   };
 }
 
@@ -49,6 +57,7 @@ export function useGame({ book }) {
   const [attempt, setAttempt] = useState(1);
   const [feedback, setFeedback] = useState(null);   // null | 'correct' | 'wrong' | 'reveal'
   const [lookback, setLookback] = useState(null);
+  const [chosen, setChosen] = useState(null);      // 選擇題被採計的那個選項（給畫面標色）
   const [summary, setSummary] = useState(null);
 
   const locked = useRef(false);
@@ -120,6 +129,7 @@ export function useGame({ book }) {
     setAttempt(1);
     setFeedback(null);
     setLookback(null);
+    setChosen(null);
     locked.current = false;
   }, [qIdx, qCount, finish, book]);
 
@@ -144,6 +154,7 @@ export function useGame({ book }) {
 
   const answerChoice = useCallback(async (optionId) => {
     if (phase !== 'quiz' || locked.current || question.type !== 'choice') return;
+    setChosen(optionId);
     await judge(optionId === question.answer);
   }, [phase, question, judge]);
 
@@ -167,6 +178,7 @@ export function useGame({ book }) {
     setLookback(null);
     setFeedback(null);
     setAttempt(2);
+    setChosen(null);
     pickedRef.current = [];
     setOrderPicked([]);
     locked.current = false;
@@ -178,7 +190,7 @@ export function useGame({ book }) {
     pageIdx, pageCount, pageTokens, marked, nextPage, prevPage, tapWord, startQuiz, say,
     // quiz
     qIdx, qCount, question, options: prepped.options, orderChoices: prepped.orderChoices,
-    orderPicked, attempt, feedback, lookback,
+    orderPicked, attempt, feedback, lookback, chosen,
     answerChoice, pickOrder, openLookback, closeLookback, speakPrompt,
     // result
     summary,

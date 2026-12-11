@@ -34,7 +34,13 @@ export function loadLog() {
     if (!isPlainObject(data) || !isPlainObject(data.words) || !Array.isArray(data.sessions)) {
       return emptyLog();
     }
-    return { words: data.words, sessions: data.sessions };
+    // 逐筆過濾：手改過或未來改格式的紀錄，壞掉的那幾筆丟掉就好，不能讓頁面白掉
+    const words = {};
+    for (const [w, v] of Object.entries(data.words)) {
+      if (isPlainObject(v) && Number.isFinite(v.misses)) words[w] = v;
+    }
+    const sessions = data.sessions.filter(s => isPlainObject(s) && typeof s.bookId === 'string');
+    return { words, sessions };
   } catch {
     return emptyLog();
   }
