@@ -33,7 +33,7 @@ describe('ReadingQuizSettings — choosing a book', () => {
     for (const title of ['Where Is Pip?', 'Will It Float?', 'The Snowman']) {
       expect(screen.getByRole('button', { name: new RegExp(title.replace('?', '\\?')) })).toBeInTheDocument();
     }
-    expect(screen.getAllByTestId('book-cover')).toHaveLength(6);
+    expect(screen.getAllByTestId('book-cover')).toHaveLength(10);
   });
 
   it('pre-selects the suggested book and marks it', () => {
