@@ -27,9 +27,19 @@ beforeEach(() => {
   navigateSpy.mockClear();
 });
 
+const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /PM 3/ }));
+
 describe('ReadingQuizSettings — choosing a book', () => {
+  it('opens on the highest level (PM 4) with its four books', () => {
+    renderSettings();
+    expect(screen.getByRole('button', { name: /Pip's Big Bone/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /The Snowman/ })).toBeNull();
+    expect(screen.getAllByTestId('book-cover')).toHaveLength(4);
+  });
+
   it('shows every PM 3 book as a choice with its cover', () => {
     renderSettings();
+    showLevel3();
     for (const title of ['Where Is Pip?', 'Will It Float?', 'The Snowman']) {
       expect(screen.getByRole('button', { name: new RegExp(title.replace('?', '\\?')) })).toBeInTheDocument();
     }
@@ -39,6 +49,7 @@ describe('ReadingQuizSettings — choosing a book', () => {
   it('pre-selects the suggested book and marks it', () => {
     pass('b1');
     renderSettings();
+    showLevel3();
     const b2 = screen.getByRole('button', { name: /Mia Can Help/ });
     expect(b2).toHaveAttribute('aria-pressed', 'true');
     expect(b2).toHaveTextContent('建議');
@@ -47,6 +58,7 @@ describe('ReadingQuizSettings — choosing a book', () => {
 
   it('starts the book the child tapped, not the suggested one', () => {
     renderSettings();
+    showLevel3();
     fireEvent.click(screen.getByRole('button', { name: /The Snowman/ }));
     expect(screen.getByRole('button', { name: /The Snowman/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: /開始挑戰/ }));

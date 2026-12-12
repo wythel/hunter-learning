@@ -26,12 +26,25 @@ describe('booksForLevel', () => {
     const nums = booksForLevel(3).map(b => b.number);
     expect(nums).toEqual([...nums].sort((a, b) => a - b));
     expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(booksForLevel(4).map(b => b.number)).toEqual([11, 12, 13, 14]);
     expect(booksForLevel(2)).toEqual([]);
   });
 });
 
+// PM 4 的書比 PM 3 長、題目也多（家長要求 7 題）
+const LIMITS = {
+  3: { words: [70, 100], questions: [3, 4] },
+  4: { words: [100, 150], questions: [7, 7] },
+};
+
 describe.each(BOOKS.map(b => [b.id, b]))('book %s', (id, book) => {
-  it('has 12–16 pages of 1–3 lines and 70–100 words', () => {
+  const lim = LIMITS[book.level];
+
+  it('has a level with known limits', () => {
+    expect(lim).toBeTruthy();
+  });
+
+  it('has 12–16 pages of 1–3 lines and a word count for its level', () => {
     expect(book.pages.length).toBeGreaterThanOrEqual(12);
     expect(book.pages.length).toBeLessThanOrEqual(16);
     for (const p of book.pages) {
@@ -39,13 +52,13 @@ describe.each(BOOKS.map(b => [b.id, b]))('book %s', (id, book) => {
       expect(p.lines.length).toBeLessThanOrEqual(3);
       expect(p.emoji).toBeTruthy();
     }
-    expect(wordCount(book)).toBeGreaterThanOrEqual(70);
-    expect(wordCount(book)).toBeLessThanOrEqual(100);
+    expect(wordCount(book)).toBeGreaterThanOrEqual(lim.words[0]);
+    expect(wordCount(book)).toBeLessThanOrEqual(lim.words[1]);
   });
 
-  it('has 3–4 valid questions with at least one text-only', () => {
-    expect(book.questions.length).toBeGreaterThanOrEqual(3);
-    expect(book.questions.length).toBeLessThanOrEqual(4);
+  it('has the right number of valid questions with at least one text-only', () => {
+    expect(book.questions.length).toBeGreaterThanOrEqual(lim.questions[0]);
+    expect(book.questions.length).toBeLessThanOrEqual(lim.questions[1]);
     expect(book.questions.some(q => q.textOnly)).toBe(true);
     expect(new Set(book.questions.map(q => q.id)).size).toBe(book.questions.length);
     for (const q of book.questions) {

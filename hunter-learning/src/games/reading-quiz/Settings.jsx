@@ -5,7 +5,7 @@ import SettingsPage from '../../components/SettingsPage';
 import { BOOKS, booksForLevel, pageImage } from './books';
 import { loadLog, pickBook } from '../../utils/readingLog';
 
-const LEVEL_SUB = { 2: '暖身', 3: '目標等級', 4: '挑戰' };
+const LEVEL_SUB = { 2: '暖身', 3: '複習', 4: '目標等級' };
 // lint 設定沒有 jsx-uses-vars，<motion.button> 會被誤報 unused；先取成大寫變數
 const MotionButton = motion.button;
 
@@ -51,9 +51,9 @@ function BookShelf({ books, selectedId, suggestedId, passed, onSelect }) {
 
 export default function ReadingQuizSettings() {
   const navigate = useNavigate();
-  // 只列出有書的等級（第一版只有 PM 3）
-  const levels = [...new Set(BOOKS.map(b => b.level))].sort();
-  const [level, setLevel] = useState(levels.includes(3) ? 3 : levels[0]);
+  // 只列出有書的等級；預設打開最高的那一級（他練到哪就從哪開始），低的還是點得回去
+  const levels = [...new Set(BOOKS.map(b => b.level))].sort((a, b) => a - b);
+  const [level, setLevel] = useState(levels[levels.length - 1]);
   const [log] = useState(loadLog);
   const books = booksForLevel(level);
   const suggested = pickBook(books, log);
