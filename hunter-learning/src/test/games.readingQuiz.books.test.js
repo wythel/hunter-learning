@@ -26,7 +26,7 @@ describe('booksForLevel', () => {
     const nums = booksForLevel(3).map(b => b.number);
     expect(nums).toEqual([...nums].sort((a, b) => a - b));
     expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(booksForLevel(4).map(b => b.number)).toEqual([11, 12, 13, 14]);
+    expect(booksForLevel(4).map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18]);
     expect(booksForLevel(2)).toEqual([]);
   });
 });

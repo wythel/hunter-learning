@@ -28,8 +28,9 @@
 給 Hunter 練 PM Level 3 閱讀理解：他自己大聲讀、家長在旁邊點他讀錯的字（點字＝念出來＋記錯），讀完答 4 題理解題。
 設計在 `dev-docs/superpowers/specs/2026-12-11-reading-quiz-design.md`。
 
-- 書在 `src/games/reading-quiz/books.js`。b1/b2/b3/b5/b6 是家長自己做的書，**文字照原 PDF 一字不改**；b4、b7–b14 是另外寫的（家長審過文字），插圖用 Higgsfield `nano_banana_3`，以既有書頁的人物當參考圖（出處寫在 `books.js` 檔頭）。
-- b1–b10 是 PM 3（每本 4 題），b11–b14 是 PM 4（每本 **7 題**、100–150 字，家長要求）。每個等級的字數／題數上下限寫在 `books.test` 的 `LIMITS`，加新等級要在那裡補一筆。設定頁預設打開最高等級。
+- 書在 `src/games/reading-quiz/books.js`。b1/b2/b3/b5/b6 是家長自己做的書，**文字照原 PDF 一字不改**；b4、b7–b18 是另外寫的（家長審過文字），插圖用 Higgsfield `nano_banana_3`，以既有書頁的人物當參考圖（出處寫在 `books.js` 檔頭）。
+- b1–b10 是 PM 3（每本 4 題），b11–b18 是 PM 4（每本 **7 題**、100–150 字，家長要求）。每個等級的字數／題數上下限寫在 `books.test` 的 `LIMITS`，加新等級要在那裡補一筆。設定頁預設打開最高等級。
+- 畫腳踏車時 prompt 要明寫 "two-wheeled, absolutely no training wheels"——不寫的話 b15 有一半的圖會自己加輔助輪，故事就不成立。
 - 插圖放 **`public/reading/<bookId>/p<n>.webp`**（p0 封面、p1–p15），檔名固定不 hash，所以部署清 `docs/assets/` 時不用管它們。
   `books.test` 會檢查每本書的圖都在、且 ≤ 60KB。新書的圖：`cwebp -q 72 -resize 800 0`，超過就降 q。
 - 這是**全站第一個用 localStorage 的遊戲**（key `hunter.reading.v1`，`src/utils/readingLog.js`），存弱點字與每次成績。

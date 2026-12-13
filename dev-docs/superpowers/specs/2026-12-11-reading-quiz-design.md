@@ -196,3 +196,4 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
 - **每本 7 題**（家長要求比 4 題多）：6 題選擇＋1 題排順序，至少一題只能靠文字回答，另含「為什麼」推論題。過關門檻不變（理解 ≥ 2/3，7 題約 5 分）。PM 3 維持 4 題。
 - `books.test` 的字數與題數上下限改成依等級分開設定（`LIMITS`）。
 - 設定頁預設打開最高等級；PM 3 標「複習」、PM 4 標「目標等級」。
+- 第二批 4 本（2026-12-13，Book 15–18：Ben Can Ride!、The Lemonade Stand、The Baby Bird、Pip Needs a Bath），規格同上，實際 144–148 字，文字家長審過。主角輪流：Ben、Ben 和 Mia、Mia、Pip。
