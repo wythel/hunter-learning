@@ -197,3 +197,10 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
 - `books.test` 的字數與題數上下限改成依等級分開設定（`LIMITS`）。
 - 設定頁預設打開最高等級；PM 3 標「複習」、PM 4 標「目標等級」。
 - 第二批 4 本（2026-12-13，Book 15–18：Ben Can Ride!、The Lemonade Stand、The Baby Bird、Pip Needs a Bath），規格同上，實際 144–148 字，文字家長審過。主角輪流：Ben、Ben 和 Mia、Mia、Pip。
+- 第三批 4 本（2026-12-16，Book 19–22：The Rainy Day、The Big Race、The Big Pumpkin、Pip and the Kitten），規格同上，實際 143–147 字，文字家長審過。主角輪流：Ben 和 Mia、Ben、Mia、Pip。
+  新配角沒有參考圖，prompt 裡固定用這幾句描述（續集照抄才會長得一樣）：
+  - Sam：`boy with curly brown hair, light brown skin, green t-shirt, black shorts`
+  - Lily：`girl (long reddish-brown hair in a ponytail, purple t-shirt, jeans)`
+  - Smoky：`little fluffy grey kitten with a blue collar`
+  - 老師：`woman teacher (curly brown hair, orange cardigan, a whistle around her neck)`
+  - Higgsfield 偶爾有 job 卡在 queued 好幾分鐘不動，直接用同樣參數重送一次比乾等快（舊的那張完成了也不用）。
