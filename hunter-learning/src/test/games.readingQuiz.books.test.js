@@ -27,14 +27,16 @@ describe('booksForLevel', () => {
     expect(nums).toEqual([...nums].sort((a, b) => a - b));
     expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(booksForLevel(4).map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+    expect(booksForLevel(5).map(b => b.number)).toEqual([23, 24, 25, 26]);
     expect(booksForLevel(2)).toEqual([]);
   });
 });
 
-// PM 4 的書比 PM 3 長、題目也多（家長要求 7 題）
+// PM 4 的書比 PM 3 長、題目也多（家長要求 7 題）；PM 5 再長約一半，題數同 PM 4
 const LIMITS = {
   3: { words: [70, 100], questions: [3, 4] },
   4: { words: [100, 150], questions: [7, 7] },
+  5: { words: [170, 230], questions: [7, 7] },
 };
 
 describe.each(BOOKS.map(b => [b.id, b]))('book %s', (id, book) => {

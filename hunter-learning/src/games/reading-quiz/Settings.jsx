@@ -5,7 +5,7 @@ import SettingsPage from '../../components/SettingsPage';
 import { BOOKS, booksForLevel, pageImage } from './books';
 import { loadLog, pickBook } from '../../utils/readingLog';
 
-const LEVEL_SUB = { 2: '暖身', 3: '複習', 4: '目標等級' };
+const LEVEL_SUB = { 2: '暖身', 3: '複習', 4: '目標等級', 5: '挑戰' };
 // lint 設定沒有 jsx-uses-vars，<motion.button> 會被誤報 unused；先取成大寫變數
 const MotionButton = motion.button;
 

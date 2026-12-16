@@ -30,10 +30,17 @@ beforeEach(() => {
 const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /PM 3/ }));
 
 describe('ReadingQuizSettings — choosing a book', () => {
-  it('opens on the highest level (PM 4) with its twelve books', () => {
+  it('opens on the highest level (PM 5) with its four books', () => {
     renderSettings();
-    expect(screen.getByRole('button', { name: /Pip's Big Bone/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /The Snowman/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /The Lost Mitten/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pip's Sore Paw/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Pip and the Kitten/ })).toBeNull();
+    expect(screen.getAllByTestId('book-cover')).toHaveLength(4);
+  });
+
+  it('still lists the twelve PM 4 books one level down', () => {
+    renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: /PM 4/ }));
     expect(screen.getByRole('button', { name: /Pip and the Kitten/ })).toBeInTheDocument();
     expect(screen.getAllByTestId('book-cover')).toHaveLength(12);
   });

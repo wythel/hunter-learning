@@ -204,3 +204,21 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
   - Smoky：`little fluffy grey kitten with a blue collar`
   - 老師：`woman teacher (curly brown hair, orange cardigan, a whistle around her neck)`
   - Higgsfield 偶爾有 job 卡在 queued 好幾分鐘不動，直接用同樣參數重送一次比乾等快（舊的那張完成了也不用）。
+
+## PM 5（之後加的，2026-12-16）
+
+家長說「再做 4 本 PM 5」。Book 23–26：The Lost Mitten（Mia）、The Class Hamster（Ben）、The Snow Fort（Ben、Mia、Sam）、Pip's Sore Paw（Pip），文字家長審過。
+
+- 跟 PM 4 的差別：一本 210–220 字（`LIMITS` 定 170–230），一樣 15 頁、多數每頁 3 行；句子較長，有 so / because / this time / after a long time；情節多了角色吵架、感覺、自己想辦法。
+- 一樣 7 題（6 選擇＋1 排順序），「為什麼」與「覺得怎樣」的推論題變多。
+- 設定頁預設打開 PM 5，標「挑戰」；PM 4 仍標「目標等級」。
+- 冬天的書主角換穿冬裝，prompt 固定用：
+  - Ben：`boy, short black hair, blue puffy winter jacket, red snow pants, red-and-white striped wool hat`
+  - Mia：`girl, black hair in two small pigtails, yellow puffy winter jacket with white dots, white snow pants, white wool hat`
+  - Dad：`man, short black hair, round glasses, navy winter jacket, jeans`
+  - Sam：`boy with curly brown hair and no hat, light brown skin, green puffy winter jacket, black snow pants`——**一定要寫 "no hat"**，不寫的話每張帽子都不一樣。
+- 新配角：
+  - 倉鼠 Peanut：`a small round golden-brown hamster with a white tummy`
+  - 獸醫：`a kind man vet (short grey hair, light-blue scrubs)`（眼鏡有時有有時沒有，沒有硬修）
+- 這批遇到 Higgsfield 整個掛掉約 10 分鐘（502／無回應）。斷線那次的 batch 其實有 6 張生成成功：用 `show_generations(only_completed=false)` 找回來、看圖對頁碼，就不用重畫。
+
