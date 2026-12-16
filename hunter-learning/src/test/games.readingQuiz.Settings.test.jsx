@@ -27,25 +27,32 @@ beforeEach(() => {
   navigateSpy.mockClear();
 });
 
-const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /PM 3/ }));
+const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /Red/ }));
 
 describe('ReadingQuizSettings — choosing a book', () => {
-  it('opens on the highest level (PM 5) with its four books', () => {
+  it('opens on the highest band (Green, PM 12–14) with its four books', () => {
     renderSettings();
-    expect(screen.getByRole('button', { name: /The Lost Mitten/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Pip's Sore Paw/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Green/ })).toHaveTextContent('PM 12–14');
+    expect(screen.getByRole('button', { name: /The Lost Mitten/ })).toHaveTextContent('Book 23 · PM 13');
+    expect(screen.getByRole('button', { name: /Pip's Sore Paw/ })).toHaveTextContent('Book 26 · PM 12');
     expect(screen.queryByRole('button', { name: /Pip and the Kitten/ })).toBeNull();
     expect(screen.getAllByTestId('book-cover')).toHaveLength(4);
   });
 
-  it('still lists the twelve PM 4 books one level down', () => {
+  it('lists the twelve Yellow (PM 6–8) books with their own levels', () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('button', { name: /PM 4/ }));
-    expect(screen.getByRole('button', { name: /Pip and the Kitten/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Yellow/ }));
+    expect(screen.getByRole('button', { name: /Pip and the Kitten/ })).toHaveTextContent('PM 8');
+    expect(screen.getByRole('button', { name: /A Night in the Tent/ })).toHaveTextContent('PM 7');
     expect(screen.getAllByTestId('book-cover')).toHaveLength(12);
   });
 
-  it('shows every PM 3 book as a choice with its cover', () => {
+  it('shows no band without books', () => {
+    renderSettings();
+    expect(screen.queryByRole('button', { name: /Blue/ })).toBeNull();
+  });
+
+  it('shows every Red book as a choice with its cover', () => {
     renderSettings();
     showLevel3();
     for (const title of ['Where Is Pip?', 'Will It Float?', 'The Snowman']) {

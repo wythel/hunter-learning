@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SettingsPage from '../../components/SettingsPage';
-import { BOOKS, booksForLevel, pageImage } from './books';
+import { booksForBand, bandsWithBooks, pageImage } from './books';
 import { loadLog, pickBook } from '../../utils/readingLog';
 
-const LEVEL_SUB = { 2: '暖身', 3: '複習', 4: '目標等級', 5: '挑戰' };
 // lint 設定沒有 jsx-uses-vars，<motion.button> 會被誤報 unused；先取成大寫變數
 const MotionButton = motion.button;
 
@@ -38,7 +37,7 @@ function BookShelf({ books, selectedId, suggestedId, passed, onSelect }) {
               <img data-testid="book-cover" src={pageImage(b.id, 0)} alt=""
                 style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 9, display: 'block', background: 'rgba(10,22,38,0.75)' }}
                 onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(139,163,190,0.75)' }}>{`Book ${b.number}`}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(139,163,190,0.75)' }}>{`Book ${b.number} · PM ${b.level}`}</span>
               <span style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.2, color: active ? 'var(--dex-gold)' : '#e6edf3' }}>{b.title}</span>
               <span style={{ fontSize: 11, fontWeight: 700, minHeight: 14, color: active ? 'rgba(255,212,0,0.75)' : 'rgba(139,163,190,0.75)' }}>{tag}</span>
             </MotionButton>
@@ -51,11 +50,12 @@ function BookShelf({ books, selectedId, suggestedId, passed, onSelect }) {
 
 export default function ReadingQuizSettings() {
   const navigate = useNavigate();
-  // 只列出有書的等級；預設打開最高的那一級（他練到哪就從哪開始），低的還是點得回去
-  const levels = [...new Set(BOOKS.map(b => b.level))].sort((a, b) => a - b);
-  const [level, setLevel] = useState(levels[levels.length - 1]);
+  // 書架照正式 PM 的色階分（Red 3–5、Yellow 6–8…），每本封面標自己的 PM 級數。
+  // 只列出有書的色階；預設打開最高的那一個（他練到哪就從哪開始），低的還是點得回去
+  const bands = bandsWithBooks();
+  const [band, setBand] = useState(bands[bands.length - 1].id);
   const [log] = useState(loadLog);
-  const books = booksForLevel(level);
+  const books = booksForBand(band);
   const suggested = pickBook(books, log);
   const [picked, setPicked] = useState(null);   // null = 還沒自己選，跟著建議
   const book = books.find(b => b.id === picked) || suggested;
@@ -63,9 +63,9 @@ export default function ReadingQuizSettings() {
 
   const settings = [{
     label: '等級',
-    options: levels.map(l => ({ value: l, icon: '📗', text: `PM ${l}`, sub: LEVEL_SUB[l] || '' })),
-    selected: level,
-    onChange: v => { setLevel(Number(v)); setPicked(null); },
+    options: bands.map(x => ({ value: x.id, icon: x.icon, text: x.name, sub: `PM ${x.from}–${x.to}` })),
+    selected: band,
+    onChange: v => { setBand(v); setPicked(null); },
   }];
 
   const footer = (

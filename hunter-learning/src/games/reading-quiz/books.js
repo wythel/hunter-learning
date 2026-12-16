@@ -1,4 +1,6 @@
-// 閱讀小書題庫：Ben, Mia & Pip 系列。b1–b10 是 PM Level 3、b11–b22 是 PM Level 4、b23–b26 是 PM Level 5。
+// 閱讀小書題庫：Ben, Mia & Pip 系列。level 是學校用的**正式 PM 分級**（PM Readers / PM Benchmark），
+// 依字數對照官方〈Key to the PMs〉每級故事書的字數中位數定級（表在 OFFICIAL_MEDIAN_WORDS）。
+// 2026-12-16 以前曾用網站自訂的 3/4/5 級，實際對應正式 PM 4–5、7–8、12–13，已全部改標。
 // b1/b2/b3/b5/b6 是家長自己做的書——文字照原書 PDF 一字不改（含彎引號與換行），插圖從 PDF 抽出。
 // b4、b7–b26 是另外寫的（家長審過文字），插圖用 Higgsfield nano_banana_3、以既有書頁的角色圖
 // （Ben b1/p1、Mia b2/p4、Pip b6/p11、Mom b2/p2、Dad b3/p3）當參考生成；
@@ -19,7 +21,7 @@ const choice = (id, prompt, page, textOnly, options) => ({
 
 export const BOOKS = [
   {
-    id: 'b1', number: 1, level: 3, title: 'Where Is Pip?',
+    id: 'b1', number: 1, level: 5, title: 'Where Is Pip?',
     pages: [
       { lines: ['“Come here, Pip!”', 'said Ben.'], emoji: '🐶' },
       { lines: ['“We can go to the park.”'], emoji: '🌳' },
@@ -48,7 +50,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b2', number: 2, level: 3, title: 'Mia Can Help',
+    id: 'b2', number: 2, level: 4, title: 'Mia Can Help',
     pages: [
       { lines: ['It is time for dinner.'], emoji: '🍲' },
       { lines: ['Mom is busy.', 'Mom is very busy.'], emoji: '👩‍🍳' },
@@ -77,7 +79,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b3', number: 3, level: 3, title: 'Up, Up, Up',
+    id: 'b3', number: 3, level: 5, title: 'Up, Up, Up',
     pages: [
       { lines: ['It is a windy day.'], emoji: '🌬️' },
       { lines: ['Mia has a new kite.', 'It is red and yellow.'], emoji: '🪁' },
@@ -106,7 +108,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b4', number: 4, level: 3, title: 'Will It Float?',
+    id: 'b4', number: 4, level: 5, title: 'Will It Float?',
     pages: [
       { lines: ['Ben and Mia have a big tub of water.'], emoji: '🪣' },
       { lines: ['“Look at my pumpkin!”', 'said Ben.'], emoji: '🎃' },
@@ -135,7 +137,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b5', number: 5, level: 3, title: 'The Snowman',
+    id: 'b5', number: 5, level: 5, title: 'The Snowman',
     pages: [
       { lines: ['Look!', 'It is snowing!'], emoji: '🌨️' },
       { lines: ['Ben and Mia put on', 'hats and mittens.'], emoji: '🧤' },
@@ -164,7 +166,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b6', number: 6, level: 3, title: 'Zoom, Zoom!',
+    id: 'b6', number: 6, level: 5, title: 'Zoom, Zoom!',
     pages: [
       { lines: ['Ben has a little red car.'], emoji: '🚗' },
       { lines: ['It is his best car.'], emoji: '⭐' },
@@ -194,7 +196,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b7', number: 7, level: 3, title: 'The Big Puddle',
+    id: 'b7', number: 7, level: 5, title: 'The Big Puddle',
     pages: [
       { lines: ['It is raining.'], emoji: '🌧️' },
       { lines: ['Ben and Mia look out the window.'], emoji: '🪟' },
@@ -223,7 +225,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b8', number: 8, level: 3, title: 'A Cake for Mom',
+    id: 'b8', number: 8, level: 5, title: 'A Cake for Mom',
     pages: [
       { lines: ["It is Mom's birthday."], emoji: '🎈' },
       { lines: ['“Let\'s make a cake for Mom,”', 'said Dad.'], emoji: '👨' },
@@ -252,7 +254,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b9', number: 9, level: 3, title: 'The Sandcastle',
+    id: 'b9', number: 9, level: 5, title: 'The Sandcastle',
     pages: [
       { lines: ['Ben, Mia and Dad', 'go to the beach.'], emoji: '🏖️' },
       { lines: ['“Let\'s make a sandcastle,”', 'said Mia.'], emoji: '👧' },
@@ -281,7 +283,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b10', number: 10, level: 3, title: 'The Little Seed',
+    id: 'b10', number: 10, level: 5, title: 'The Little Seed',
     pages: [
       { lines: ['Mia has a little seed.'], emoji: '🌰' },
       { lines: ['She puts it in a pot.'], emoji: '🪴' },
@@ -311,7 +313,7 @@ export const BOOKS = [
   },
   // ── PM Level 4：每頁 2–3 行、過去式敘述、有「問題 → 解決」的起伏，每本 7 題 ──
   {
-    id: 'b11', number: 11, level: 4, title: 'Ben\'s Red Kite',
+    id: 'b11', number: 11, level: 8, title: 'Ben\'s Red Kite',
     pages: [
       { lines: ['Dad got a new kite for Ben.', 'It was red and yellow.'], emoji: '🪁' },
       { lines: ['“Can we fly it at the park?”', 'asked Ben.', '“Yes, we can,” said Dad.'], emoji: '👦' },
@@ -346,7 +348,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b12', number: 12, level: 4, title: 'Mia\'s Wobbly Tooth',
+    id: 'b12', number: 12, level: 8, title: 'Mia\'s Wobbly Tooth',
     pages: [
       { lines: ['Mia had a wobbly tooth.', 'It went this way and that way.'], emoji: '🦷' },
       { lines: ['“Look, Ben!” said Mia.', '“My tooth is wobbly.”'], emoji: '👧' },
@@ -381,7 +383,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b13', number: 13, level: 4, title: 'A Night in the Tent',
+    id: 'b13', number: 13, level: 7, title: 'A Night in the Tent',
     pages: [
       { lines: ['Dad put up a tent', 'in the backyard.'], emoji: '⛺' },
       { lines: ['“We can sleep in the tent tonight,”', 'said Dad.'], emoji: '👨' },
@@ -416,7 +418,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b14', number: 14, level: 4, title: 'Pip\'s Big Bone',
+    id: 'b14', number: 14, level: 7, title: 'Pip\'s Big Bone',
     pages: [
       { lines: ['Dad gave Pip a big bone.', 'Pip was very happy.'], emoji: '🦴' },
       { lines: ['Pip did not want to eat it now.', 'He wanted to keep it.'], emoji: '🐶' },
@@ -451,7 +453,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b15', number: 15, level: 4, title: 'Ben Can Ride!',
+    id: 'b15', number: 15, level: 8, title: 'Ben Can Ride!',
     pages: [
       { lines: ['Ben got a new blue bike.', 'It had a little bell.'], emoji: '🚲' },
       { lines: ['“I can\'t ride it,” said Ben.', '“I will fall.”'], emoji: '😟' },
@@ -486,7 +488,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b16', number: 16, level: 4, title: 'The Lemonade Stand',
+    id: 'b16', number: 16, level: 8, title: 'The Lemonade Stand',
     pages: [
       { lines: ['It was a hot day.', 'Ben and Mia wanted a new ball,', 'but they had no money.'], emoji: '☀️' },
       { lines: ['“Let\'s make lemonade,” said Mia.', '“We can sell it!”'], emoji: '👧' },
@@ -521,7 +523,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b17', number: 17, level: 4, title: 'The Baby Bird',
+    id: 'b17', number: 17, level: 8, title: 'The Baby Bird',
     pages: [
       { lines: ['Mia was playing in the backyard.', 'She heard a little sound.', 'Cheep, cheep!'], emoji: '👂' },
       { lines: ['Mia looked down.', 'There was a baby bird on the grass.'], emoji: '🐣' },
@@ -556,7 +558,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b18', number: 18, level: 4, title: 'Pip Needs a Bath',
+    id: 'b18', number: 18, level: 8, title: 'Pip Needs a Bath',
     pages: [
       { lines: ['Pip ran in the mud.', 'Splash, splash!'], emoji: '🟫' },
       { lines: ['Now Pip was brown and dirty.'], emoji: '🐶' },
@@ -591,7 +593,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b19', number: 19, level: 4, title: 'The Rainy Day',
+    id: 'b19', number: 19, level: 8, title: 'The Rainy Day',
     pages: [
       { lines: ['“We are going to the beach today!”', 'said Ben.'], emoji: '🏖️' },
       { lines: ['Mia put her bucket and shovel', 'in a bag.'], emoji: '🪣' },
@@ -626,7 +628,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b20', number: 20, level: 4, title: 'The Big Race',
+    id: 'b20', number: 20, level: 8, title: 'The Big Race',
     pages: [
       { lines: ['It was sports day at school.', 'Ben was in the big race.'], emoji: '🏃' },
       { lines: ['Ben\'s friend Sam was in it, too.', '“Let\'s run fast!” said Sam.'], emoji: '👦' },
@@ -661,7 +663,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b21', number: 21, level: 4, title: 'The Big Pumpkin',
+    id: 'b21', number: 21, level: 8, title: 'The Big Pumpkin',
     pages: [
       { lines: ['Dad took Ben and Mia', 'to the pumpkin farm.'], emoji: '🚗' },
       { lines: ['There were pumpkins everywhere!', 'Big ones and little ones.'], emoji: '🎃' },
@@ -696,7 +698,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b22', number: 22, level: 4, title: 'Pip and the Kitten',
+    id: 'b22', number: 22, level: 8, title: 'Pip and the Kitten',
     pages: [
       { lines: ['Pip was playing in the backyard.', 'He saw something under a bush.'], emoji: '🌳' },
       { lines: ['It was a little grey kitten!', '“Woof!” said Pip.'], emoji: '🐱' },
@@ -731,7 +733,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b23', number: 23, level: 5, title: 'The Lost Mitten',
+    id: 'b23', number: 23, level: 13, title: 'The Lost Mitten',
     pages: [
       { lines: ['It was a cold, snowy morning.', 'Mia put on her new red mittens.', 'She loved them very much.'], emoji: '🧤' },
       { lines: ['Mia and Ben went to the park', 'with Dad and Pip.', 'They took the green sled.'], emoji: '🛷' },
@@ -766,7 +768,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b24', number: 24, level: 5, title: 'The Class Hamster',
+    id: 'b24', number: 24, level: 12, title: 'The Class Hamster',
     pages: [
       { lines: ['Ben\'s class had a pet hamster.', 'His name was Peanut.', 'He was small and round.'], emoji: '🐹' },
       { lines: ['On Friday, the teacher asked,', '“Who wants to take Peanut home', 'for the weekend?”'], emoji: '👩‍🏫' },
@@ -801,7 +803,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b25', number: 25, level: 5, title: 'The Snow Fort',
+    id: 'b25', number: 25, level: 12, title: 'The Snow Fort',
     pages: [
       { lines: ['It snowed all night.', 'In the morning, the backyard', 'was white and soft.'], emoji: '❄️' },
       { lines: ['Ben and Mia put on their boots', 'and ran outside.', 'Sam came over to play, too.'], emoji: '🥾' },
@@ -836,7 +838,7 @@ export const BOOKS = [
     ],
   },
   {
-    id: 'b26', number: 26, level: 5, title: 'Pip\'s Sore Paw',
+    id: 'b26', number: 26, level: 12, title: 'Pip\'s Sore Paw',
     pages: [
       { lines: ['One morning, Pip did not want to play.', 'He did not run to Ben', 'when Ben got his ball.'], emoji: '🎾' },
       { lines: ['Pip walked very slowly.', 'He held up one front paw.'], emoji: '🐾' },
@@ -871,6 +873,30 @@ export const BOOKS = [
     ],
   },
 ];
+
+// 官方〈Key to the PMs〉(Scholastic) 每級 18 本故事書的字數中位數。新書的字數要落在該級附近。
+export const OFFICIAL_MEDIAN_WORDS = {
+  3: 60, 4: 75, 5: 90, 6: 113, 7: 127, 8: 141, 9: 167, 10: 180, 11: 188, 12: 212, 13: 222, 14: 235,
+};
+
+// PM 的色階：學校和書商都用這個分組（Red 3–5、Yellow 6–8…），書架也照這個分。
+export const BANDS = [
+  { id: 'red', name: 'Red', icon: '🔴', from: 3, to: 5 },
+  { id: 'yellow', name: 'Yellow', icon: '🟡', from: 6, to: 8 },
+  { id: 'blue', name: 'Blue', icon: '🔵', from: 9, to: 11 },
+  { id: 'green', name: 'Green', icon: '🟢', from: 12, to: 14 },
+];
+
+export function booksForBand(bandId) {
+  const band = BANDS.find(x => x.id === bandId);
+  if (!band) return [];
+  return BOOKS.filter(b => b.level >= band.from && b.level <= band.to).sort((a, b) => a.number - b.number);
+}
+
+// 有書的色階，由低到高
+export function bandsWithBooks() {
+  return BANDS.filter(band => booksForBand(band.id).length > 0);
+}
 
 export function booksForLevel(level) {
   return BOOKS.filter(b => b.level === level).sort((a, b) => a.number - b.number);

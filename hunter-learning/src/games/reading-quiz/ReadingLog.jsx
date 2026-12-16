@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DexFrame from '../../components/DexFrame';
 import { loadLog, clearLog, weakWords } from '../../utils/readingLog';
-import { BOOKS, booksForLevel } from './books';
+import { BOOKS, booksForBand, bandsWithBooks } from './books';
 
-// 給家長看的閱讀紀錄：弱點字、每本書最近一次成績、各等級過關幾本。
+// 給家長看的閱讀紀錄：弱點字、每本書最近一次成績、各色階（正式 PM 分級）過關幾本。
 
 const card = {
   background: 'rgba(10,22,38,0.92)', border: '1px solid rgba(26,44,61,0.95)',
@@ -23,7 +23,7 @@ export default function ReadingLog() {
   const latest = {};
   for (const s of log.sessions) latest[s.bookId] = s;
   const passed = new Set(log.sessions.filter(s => s.passed).map(s => s.bookId));
-  const levels = [...new Set(BOOKS.map(b => b.level))].sort();
+  const bands = bandsWithBooks();
   const words = weakWords(log);
 
   const handleClear = () => {
@@ -54,10 +54,10 @@ export default function ReadingLog() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={card}>
-              {levels.map(l => {
-                const books = booksForLevel(l);
+              {bands.map(x => {
+                const books = booksForBand(x.id);
                 const n = books.filter(b => passed.has(b.id)).length;
-                return <div key={l} style={{ ...row, fontWeight: 800 }}>{`PM ${l}：過關 ${n} / ${books.length} 本`}</div>;
+                return <div key={x.id} style={{ ...row, fontWeight: 800 }}>{`${x.icon} ${x.name}（PM ${x.from}–${x.to}）：過關 ${n} / ${books.length} 本`}</div>;
               })}
             </div>
 
@@ -78,7 +78,7 @@ export default function ReadingLog() {
                 const s = latest[b.id];
                 return (
                   <div key={b.id} style={row}>
-                    <span style={{ fontWeight: 800 }}>{b.title}</span>
+                    <span style={{ fontWeight: 800 }}>{`${b.title}（PM ${b.level}）`}</span>
                     <span style={dim}>
                       {`${s.date}  ${Math.round(s.accuracy * 100)}%  理解 ${s.comp}/${s.compMax}  ${s.passed ? '✅' : '—'}`}
                     </span>

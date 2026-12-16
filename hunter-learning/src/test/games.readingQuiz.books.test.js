@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BOOKS, booksForLevel, toTokens, pageImage, wordCount } from '../games/reading-quiz/books';
+import { BOOKS, BANDS, OFFICIAL_MEDIAN_WORDS, booksForLevel, booksForBand, bandsWithBooks, toTokens, pageImage, wordCount } from '../games/reading-quiz/books';
 
 // vitest 從 hunter-learning/ 執行
 const PUBLIC = path.resolve('public/reading');
@@ -22,22 +22,58 @@ describe('pageImage', () => {
 });
 
 describe('booksForLevel', () => {
-  it('returns level-3 books sorted by number, and [] for a level with no books', () => {
-    const nums = booksForLevel(3).map(b => b.number);
-    expect(nums).toEqual([...nums].sort((a, b) => a - b));
-    expect(nums).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(booksForLevel(4).map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
-    expect(booksForLevel(5).map(b => b.number)).toEqual([23, 24, 25, 26]);
+  it('returns books of one official level sorted by number, and [] for a level with no books', () => {
+    const nums = booksForLevel(5).map(b => b.number);
+    expect(nums).toEqual([1, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(booksForLevel(12).map(b => b.number)).toEqual([24, 25, 26]);
     expect(booksForLevel(2)).toEqual([]);
   });
 });
 
-// PM 4 的書比 PM 3 長、題目也多（家長要求 7 題）；PM 5 再長約一半，題數同 PM 4
-const LIMITS = {
-  3: { words: [70, 100], questions: [3, 4] },
-  4: { words: [100, 150], questions: [7, 7] },
-  5: { words: [170, 230], questions: [7, 7] },
+describe('PM colour bands', () => {
+  it('groups the official levels the way schools do', () => {
+    expect(BANDS.map(b => [b.name, b.from, b.to])).toEqual([
+      ['Red', 3, 5], ['Yellow', 6, 8], ['Blue', 9, 11], ['Green', 12, 14],
+    ]);
+  });
+
+  it('puts every book in exactly one band', () => {
+    const all = BANDS.flatMap(b => booksForBand(b.id).map(x => x.id));
+    expect(all.sort()).toEqual(BOOKS.map(b => b.id).sort());
+  });
+
+  it('lists only bands that have books, lowest first', () => {
+    expect(bandsWithBooks().map(b => b.id)).toEqual(['red', 'yellow', 'green']);
+    expect(booksForBand('red').map(b => b.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(booksForBand('yellow').map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+    expect(booksForBand('nope')).toEqual([]);
+  });
+});
+
+// 等級是正式 PM 分級。字數要比較靠近本級的官方中位數、不能比較靠近隔壁級：
+// 上下限取「本級中位數和隔壁級中位數的中點」。
+// Red（3–5）每本 3–4 題；Yellow 以上 7 題（家長要求書長了題目要多）。
+const MEDIANS = OFFICIAL_MEDIAN_WORDS;
+const limitsFor = (level) => {
+  const m = MEDIANS[level];
+  if (!m) return null;
+  const below = MEDIANS[level - 1] ?? m - (MEDIANS[level + 1] - m);
+  const above = MEDIANS[level + 1] ?? m + (m - MEDIANS[level - 1]);
+  return {
+    words: [Math.ceil((below + m) / 2), Math.floor((m + above) / 2)],
+    questions: level <= 5 ? [3, 4] : [7, 7],
+  };
 };
+const LIMITS = Object.fromEntries(Object.keys(MEDIANS).map(l => [l, limitsFor(Number(l))]));
+
+describe('official PM word ranges', () => {
+  it('match the Key to the PMs medians', () => {
+    expect(MEDIANS).toEqual({ 3: 60, 4: 75, 5: 90, 6: 113, 7: 127, 8: 141, 9: 167, 10: 180, 11: 188, 12: 212, 13: 222, 14: 235 });
+    expect(LIMITS[5].words).toEqual([83, 101]);
+    expect(LIMITS[8].words).toEqual([134, 154]);
+    expect(LIMITS[12].words).toEqual([200, 217]);
+  });
+});
 
 describe.each(BOOKS.map(b => [b.id, b]))('book %s', (id, book) => {
   const lim = LIMITS[book.level];

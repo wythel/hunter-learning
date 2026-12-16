@@ -222,3 +222,13 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
   - 獸醫：`a kind man vet (short grey hair, light-blue scrubs)`（眼鏡有時有有時沒有，沒有硬修）
 - 這批遇到 Higgsfield 整個掛掉約 10 分鐘（502／無回應）。斷線那次的 batch 其實有 6 張生成成功：用 `show_generations(only_completed=false)` 找回來、看圖對頁碼，就不用重畫。
 
+## 改標正式 PM 分級（2026-12-16）
+
+家長問「PM 4 和 5 差在哪」，查了才發現網站的 PM 3／4／5 是 Claude 自己一級級加長的，不是學校的正式分級。家長要求：**做書時就要符合學校的正式分級**。
+
+- 依據：Scholastic〈Key to the PMs〉Red–Green 版，每級 18 本故事書的字數中位數：L3 60、L4 75、L5 90、L6 113、L7 127、L8 141、L9 167、L10 180、L11 188、L12 212、L13 222、L14 235。另外：Red 結束約認得 50 個常見字、Yellow 結束約 100、Blue 結束約 160、Green 結束約 250；Yellow 的新字比例約每 21 個舊字 1 個新字；Green 才出現「開頭片語＋兩個子句」的長句。
+- 改法（家長選「改標」而不是重寫）：書的文字和圖都不動，只依字數改 `level`：Book 2 → PM 4；Book 1、3–10 → PM 5；Book 13–14 → PM 7；Book 11–12、15–22 → PM 8；Book 24–26 → PM 12；Book 23 → PM 13。
+- 書架改依色階分（Red 3–5、Yellow 6–8、Blue 9–11、Green 12–14），封面標各自的 PM 級數；紀錄頁也依色階算過關本數。舊紀錄裡存的 `level` 是舊數字，但畫面一律用 bookId 對回書，所以不受影響、不用升版號。
+- 已知限制：只按字數和句型定級，沒有像出版社那樣嚴格控制常見字表和新字比例，所以同一級裡我們的書可能偏難一點。
+- BC 參考（Abbotsford 學區給家長的 PM Benchmark 表）：一年級「達標」十一月 5–13、三月 11–16、六月 16–17。
+

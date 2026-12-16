@@ -26,9 +26,9 @@ describe('ReadingLog', () => {
     renderLog();
     expect(screen.getByText('said')).toBeInTheDocument();
     expect(screen.getByText('錯 2 次')).toBeInTheDocument();
-    expect(screen.getByText('Where Is Pip?')).toBeInTheDocument();
+    expect(screen.getByText('Where Is Pip?（PM 5）')).toBeInTheDocument();
     expect(screen.getByText(/92%/)).toBeInTheDocument();
-    expect(screen.getByText(/PM 3：過關 1 \/ \d+ 本/)).toBeInTheDocument();
+    expect(screen.getByText('🔴 Red（PM 3–5）：過關 1 / 10 本')).toBeInTheDocument();
   });
 
   it('needs two taps to clear', () => {
