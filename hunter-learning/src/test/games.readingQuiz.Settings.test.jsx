@@ -39,12 +39,14 @@ describe('ReadingQuizSettings — choosing a book', () => {
     expect(screen.getAllByTestId('book-cover')).toHaveLength(4);
   });
 
-  it('lists the twelve Yellow (PM 6–8) books with their own levels', () => {
+  it('lists the sixteen Yellow (PM 6–8) books with their own levels', () => {
     renderSettings();
     fireEvent.click(screen.getByRole('button', { name: /Yellow/ }));
     expect(screen.getByRole('button', { name: /Pip and the Kitten/ })).toHaveTextContent('PM 8');
     expect(screen.getByRole('button', { name: /A Night in the Tent/ })).toHaveTextContent('PM 7');
-    expect(screen.getAllByTestId('book-cover')).toHaveLength(12);
+    expect(screen.getByRole('button', { name: /Spiders/ })).toHaveTextContent('📘 知識');
+    expect(screen.getAllByText('📘 知識')).toHaveLength(4);
+    expect(screen.getAllByTestId('book-cover')).toHaveLength(16);
   });
 
   it('shows no band without books', () => {

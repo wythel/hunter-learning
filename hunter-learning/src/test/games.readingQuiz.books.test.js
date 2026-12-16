@@ -48,7 +48,7 @@ describe('PM colour bands', () => {
   it('lists only bands that have books, lowest first', () => {
     expect(bandsWithBooks().map(b => b.id)).toEqual(['red', 'yellow', 'green']);
     expect(booksForBand('red').map(b => b.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 27, 28, 29, 30]);
-    expect(booksForBand('yellow').map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+    expect(booksForBand('yellow').map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 31, 32, 33, 34]);
     expect(booksForBand('nope')).toEqual([]);
   });
 });
@@ -160,8 +160,10 @@ describe('non-fiction helpers', () => {
 });
 
 describe('non-fiction books', () => {
-  it('are Book 27–30 at PM 5', () => {
-    expect(NONFICTION.map(b => [b.number, b.level])).toEqual([[27, 5], [28, 5], [29, 5], [30, 5]]);
+  it('are Book 27–30 at PM 5 (Red) and Book 31–34 at PM 8 (Yellow)', () => {
+    expect(NONFICTION.map(b => [b.number, b.level])).toEqual([
+      [27, 5], [28, 5], [29, 5], [30, 5], [31, 8], [32, 8], [33, 8], [34, 8],
+    ]);
   });
 
   describe.each(NONFICTION.map(b => [b.id, b]))('%s', (id, book) => {

@@ -265,3 +265,19 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
 - 青蛙 p9「The tail gets little.」第一版看不到尾巴，重畫時要寫 "still has a SHORT stubby tail … clearly visible"。
 - 共 48 張（46 張＋2 張重畫），約 24 credits。
 
+## Yellow 知識類書 Book 31–34（2026-12-16，家長審過文字）
+
+官方 Yellow 知識書分在 PM 8–9（給 Yellow 要升 Blue 的孩子），所以這批標 **PM 8**：每本 134–154 字、7 題，
+格式和 Red 知識書相同（目錄／小標題／圖說／Words to Know），但每頁 2–3 行、句子較長，並換了四種文體：
+
+- Book 31 Spiders（介紹，152 字）
+- Book 32 Make a Rain Gauge（教步驟，141 字；Ben、Mia、爸爸動手做）
+- Book 33 Where Does Rain Come From?（解釋，151 字；水循環）
+- Book 34 We Need Bees!（說服文，138 字；第 2 題問「這本書想讓你怎麼想」）
+
+插圖 49 張，prompt 開頭沿用 Red 知識書的科普畫風。注意事項：
+- 蜘蛛要寫 "Accurate but not scary"，否則會畫得太嚇人。
+- 雨量計要寫明「瓶口剪下、倒過來塞進瓶身當漏斗」「尺直立貼在瓶身」，模型才畫得對。
+- 有一張蜘蛛網圖自己加了白邊，重畫時 prompt 加 "no white border, no frame"。
+- 圖表、筆記本頁面要寫 "no numbers"、"only simple drawn bars, no writing"，避免出現亂碼字。
+
