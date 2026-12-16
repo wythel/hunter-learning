@@ -235,3 +235,43 @@ describe('useGame (reading-quiz) — review fixes', () => {
     }
   });
 });
+
+describe('useGame (reading-quiz) — non-fiction pages', () => {
+  const NF = {
+    id: 'nx', number: 99, level: 5, kind: 'nonfiction', title: 'NF',
+    pages: [
+      { contents: true, emoji: '📑' },
+      { heading: 'Frogs', lines: ['Frogs can jump.'], caption: 'A big frog.', emoji: '🐸' },
+      { glossary: [{ word: 'frog', page: 2 }], emoji: '📚' },
+    ],
+    questions: BOOK.questions.slice(0, 1),
+  };
+  const renderNF = () => renderHook(() => useGame({ book: NF }));
+
+  it('reads heading, text and caption as lines; contents and glossary have none', () => {
+    const { result } = renderNF();
+    expect(result.current.pageTokens[0]).toEqual([]);
+    expect(result.current.pageTokens[1].map(l => l.map(t => t.word))).toEqual([['frogs'], ['frogs', 'can', 'jump'], ['a', 'big', 'frog']]);
+    expect(result.current.pageTokens[2]).toEqual([]);
+  });
+
+  it('goToPage jumps to a 1-based page number and ignores pages that do not exist', () => {
+    const { result } = renderNF();
+    act(() => { result.current.goToPage(3); });
+    expect(result.current.pageIdx).toBe(2);
+    act(() => { result.current.goToPage(9); });
+    expect(result.current.pageIdx).toBe(2);
+  });
+
+  it('counts a miss on a caption word', async () => {
+    const { result } = renderNF();
+    act(() => { result.current.tapWord('1-2-2', 'frog'); });
+    act(() => { result.current.goToPage(3); });
+    act(() => { result.current.startQuiz(); });
+    await act(async () => { await result.current.answerChoice('cat'); });
+    await waitFor(() => expect(result.current.phase).toBe('result'));
+    expect(result.current.summary.errors).toEqual(['frog']);
+    expect(result.current.summary.accuracy).toBeCloseTo(6 / 7);
+  });
+});
+

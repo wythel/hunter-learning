@@ -28,11 +28,14 @@
 給 Hunter 練閱讀理解：他自己大聲讀、家長在旁邊點他讀錯的字（點字＝念出來＋記錯），讀完答理解題。
 設計在 `dev-docs/superpowers/specs/2026-12-11-reading-quiz-design.md`。
 
-- 書在 `src/games/reading-quiz/books.js`。b1/b2/b3/b5/b6 是家長自己做的書，**文字照原 PDF 一字不改**；b4、b7–b26 是另外寫的（家長審過文字），插圖用 Higgsfield `nano_banana_3`，以既有書頁的人物當參考圖（出處寫在 `books.js` 檔頭）。
+- 書在 `src/games/reading-quiz/books.js`。b1/b2/b3/b5/b6 是家長自己做的書，**文字照原 PDF 一字不改**；b4、b7–b30 是另外寫的（家長審過文字），插圖用 Higgsfield `nano_banana_3`，以既有書頁的人物當參考圖（出處寫在 `books.js` 檔頭）。
 - **`level` 一律是學校用的正式 PM 分級**（家長要求，2026-12-16）。不要自己發明等級：寫新書前先看 `books.js` 的 `OFFICIAL_MEDIAN_WORDS`
   （官方〈Key to the PMs〉每級字數中位數：L5 90、L8 141、L9 167、L10 180、L11 188、L12 212…），字數要比較靠近本級中位數——
   `books.test` 用相鄰兩級中位數的中點當上下限。Red（3–5）每本 3–4 題，Yellow 以上 7 題（家長要求）。
 - 現況：b1–b10 = PM 4–5（Red），b11–b22 = PM 7–8（Yellow），b23–b26 = PM 12–13（Green）；Blue（9–11）還沒有書。
+  b27–b30 是 Red（PM 5）的**自然科學知識書**（`kind: 'nonfiction'`）：第 1 頁目錄、最後一頁 Words to Know、內容頁有 `heading`／`caption`。
+  頁碼＝圖檔編號，所以目錄頁 p1 沒有圖；`readLines(page)` 是一頁要讀的字（小標題＋內文＋圖說），字數和正確率都用它算。
+  插圖不是水彩，是清楚偏寫實的科普畫風（prompt 開頭見設計文件）。畫影子一定要寫明太陽在哪一邊、影子朝反方向，不寫會畫反。
   這三批原本標成網站自訂的「PM 3／4／5」，後來發現實際難度高很多才改標。
 - 書架依色階分（Red／Yellow／Blue／Green，`BANDS`），封面標「Book n · PM x」；只顯示有書的色階，預設打開最高的。
 - 沒有參考圖的配角（Sam、Lily、小貓 Smoky、老師、倉鼠 Peanut、獸醫）靠 prompt 裡一字不差的外觀描述維持一致；描述抄在設計文件最後，畫續集時照抄。

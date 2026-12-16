@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -10,7 +10,7 @@ vi.mock('../hooks/useSound', () => ({
     gameOver: vi.fn(), flip: vi.fn(), match: vi.fn(), mismatch: vi.fn(),
   }),
 }));
-const { speakSpy } = vi.hoisted(() => ({ speakSpy: vi.fn() }));
+const { speakSpy, loc } = vi.hoisted(() => ({ speakSpy: vi.fn(), loc: { bookId: 'b1' } }));
 vi.mock('../hooks/useSpeech', () => ({ useSpeech: () => speakSpy }));
 vi.mock('../components/StarField', () => ({ default: () => null }));
 vi.mock('../utils/math', async () => {
@@ -22,7 +22,7 @@ vi.mock('react-router-dom', async () => {
   return {
     ...actual,
     useNavigate: () => vi.fn(),
-    useLocation: () => ({ key: 'test', pathname: '/reading-quiz/play', state: { bookId: 'b1' } }),
+    useLocation: () => ({ key: 'test', pathname: '/reading-quiz/play', state: { bookId: loc.bookId } }),
   };
 });
 vi.mock('framer-motion', async () => {
@@ -49,6 +49,7 @@ const next = () => fireEvent.click(screen.getByRole('button', { name: /下一頁
 beforeEach(() => {
   localStorage.clear();
   speakSpy.mockClear();
+  loc.bookId = 'b1';
 });
 
 describe('reading-quiz Game', () => {
@@ -111,3 +112,53 @@ describe('reading-quiz Game', () => {
     expect(loadLog().sessions).toHaveLength(0);
   });
 });
+
+describe('reading-quiz Game — non-fiction layout (Book 28 Frogs)', () => {
+  beforeEach(() => { loc.bookId = 'b28'; });
+
+  it('opens on a contents page whose rows jump to their page', () => {
+    renderGame();
+    expect(screen.getByText('第 1 / 13 頁')).toBeInTheDocument();
+    expect(screen.getByText('Contents')).toBeInTheDocument();
+    expect(screen.queryByTestId('page-image')).toBeNull();
+    const rows = screen.getAllByTestId('contents-row');
+    expect(rows.map(r => r.textContent)).toEqual([
+      'Frog Eggs2', 'Tadpoles5', 'Little Frogs8', 'Big Frogs10', 'Words to Know13',
+    ]);
+    fireEvent.click(rows[1]);
+    expect(screen.getByText('第 5 / 13 頁')).toBeInTheDocument();
+  });
+
+  it('shows the heading, the caption and the page number; their words are tappable', () => {
+    renderGame();
+    fireEvent.click(screen.getAllByTestId('contents-row')[0]);
+    const words = (id) => within(screen.getByTestId(id)).getAllByRole('button').map(b => b.textContent);
+    expect(words('page-heading')).toEqual(['Frog', 'Eggs']);
+    expect(words('page-caption')).toEqual(['Frog', 'eggs', 'are', 'in', 'jelly.']);
+    expect(screen.getByTestId('page-number')).toHaveTextContent('2');
+    fireEvent.click(screen.getByRole('button', { name: 'jelly.' }));
+    expect(speakSpy).toHaveBeenCalledWith('jelly', 'en-US', 0.8);
+  });
+
+  it('ends with Words to Know: tapping a word says it, the page link jumps there', () => {
+    renderGame();
+    fireEvent.click(screen.getAllByTestId('contents-row')[4]);
+    expect(screen.getByText('Words to Know')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /開始答題/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'tadpole' }));
+    expect(speakSpy).toHaveBeenCalledWith('tadpole', 'en-US', 0.85);
+    fireEvent.click(screen.getByRole('button', { name: '看第 6 頁' }));
+    expect(screen.getByText('第 6 / 13 頁')).toBeInTheDocument();
+  });
+
+  it('looks back at the contents page for the contents question', async () => {
+    renderGame();
+    fireEvent.click(screen.getAllByTestId('contents-row')[4]);
+    fireEvent.click(screen.getByRole('button', { name: /開始答題/ }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^📄 page 2/ })); });
+    fireEvent.click(screen.getByRole('button', { name: /回去找找看/ }));
+    expect(screen.getByText('Contents')).toBeInTheDocument();
+    expect(screen.getAllByTestId('contents-row')).toHaveLength(5);
+  });
+});
+

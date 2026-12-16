@@ -137,3 +137,17 @@ describe('pickBook', () => {
     expect(pickBook([], emptyLog())).toBeUndefined();
   });
 });
+
+describe('pickBook — non-fiction pages', () => {
+  it('skips pages with no lines and counts weak words in headings and captions', () => {
+    const nf = (id, number, caption) => ({
+      id, number, level: 5, questions: [],
+      pages: [{ contents: true }, { heading: 'Frogs', lines: ['A frog.'], caption, emoji: '🐸' }, { glossary: [] }],
+    });
+    const log = { sessions: [
+      { bookId: 'n1', passed: true }, { bookId: 'n2', passed: true },
+    ], words: { tadpole: { misses: 2 } } };
+    expect(pickBook([nf('n1', 1, 'A pond.'), nf('n2', 2, 'A tadpole.')], log).id).toBe('n2');
+  });
+});
+

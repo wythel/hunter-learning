@@ -34,9 +34,17 @@ function BookShelf({ books, selectedId, suggestedId, passed, onSelect }) {
                 boxShadow: active ? '0 0 18px rgba(255,212,0,0.22)' : 'none',
               }}
             >
-              <img data-testid="book-cover" src={pageImage(b.id, 0)} alt=""
-                style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 9, display: 'block', background: 'rgba(10,22,38,0.75)' }}
-                onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+              <div style={{ position: 'relative' }}>
+                <img data-testid="book-cover" src={pageImage(b.id, 0)} alt=""
+                  style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 9, display: 'block', background: 'rgba(10,22,38,0.75)' }}
+                  onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+                {b.kind === 'nonfiction' && (
+                  <span style={{
+                    position: 'absolute', top: 4, left: 4, padding: '1px 6px', borderRadius: 8,
+                    background: 'rgba(10,22,38,0.85)', color: '#7cc4ff', fontSize: 11, fontWeight: 900,
+                  }}>📘 知識</span>
+                )}
+              </div>
               <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(139,163,190,0.75)' }}>{`Book ${b.number} · PM ${b.level}`}</span>
               <span style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.2, color: active ? 'var(--dex-gold)' : '#e6edf3' }}>{b.title}</span>
               <span style={{ fontSize: 11, fontWeight: 700, minHeight: 14, color: active ? 'rgba(255,212,0,0.75)' : 'rgba(139,163,190,0.75)' }}>{tag}</span>

@@ -5,7 +5,7 @@ import ResultScreen from '../../components/ResultScreen';
 import StarField from '../../components/StarField';
 import GameLayout from '../../components/GameLayout';
 import DexStrip from '../../components/DexStrip';
-import { BOOKS, booksForLevel, pageImage } from './books';
+import { BOOKS, booksForLevel, pageImage, lineKinds, contentsOf } from './books';
 import { loadLog, pickBook } from '../../utils/readingLog';
 import { PM_BAND_LABEL, readingTitle } from './scoring';
 import { useGame } from './useGame';
@@ -42,38 +42,128 @@ function Illustration({ src, emoji, small }) {
   );
 }
 
-// 一頁故事：插圖＋每個字都是可以點的按鈕。marked 為 null 時只念不標（回去找找看用）。
-function StoryPage({ book, pageIdx, lines, marked, onTap }) {
+// 一行可以點的字。marked 為 null 時只念不標（回去找找看用）。
+function WordLine({ tokens, pageIdx, l, marked, onTap, size = 32, color = '#e6edf3', weight = 700 }) {
   return (
-    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
-      <div style={{ width: '100%', maxWidth: 'min(560px, 58dvh)' }}>
-        <Illustration key={`${book.id}-${pageIdx}`} src={pageImage(book.id, pageIdx + 1)} emoji={book.pages[pageIdx].emoji} />
-      </div>
-      {/* 固定三行高：每頁行數不同時，下面的翻頁鍵才不會跳來跳去（家長要快速連按） */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center', justifyContent: 'center', minHeight: 132 }}>
-        {lines.map((tokens, l) => (
-          <div key={l} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 12, rowGap: 4 }}>
-            {tokens.map((t, i) => {
-              const key = `${pageIdx}-${l}-${i}`;
-              if (!t.word) return <span key={key} style={{ fontSize: 32, color: '#e6edf3' }}>{t.text}</span>;
-              const miss = marked?.has(key);
-              return (
-                <button key={key} onClick={() => onTap(key, t.word)} style={{
-                  background: 'none', border: 'none', padding: '2px 0', cursor: 'pointer',
-                  fontFamily: 'inherit', fontSize: 32, fontWeight: 700, lineHeight: 1.25,
-                  color: miss ? MISS : '#e6edf3',
-                  textDecoration: miss ? `underline 3px ${MISS}` : 'none',
-                  textUnderlineOffset: 6,
-                }}>
-                  {t.text}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: size * 0.375, rowGap: 4 }}>
+      {tokens.map((t, i) => {
+        const key = `${pageIdx}-${l}-${i}`;
+        if (!t.word) return <span key={key} style={{ fontSize: size, color }}>{t.text}</span>;
+        const miss = marked?.has(key);
+        return (
+          <button key={key} onClick={() => onTap(key, t.word)} style={{
+            background: 'none', border: 'none', padding: '2px 0', cursor: 'pointer',
+            fontFamily: 'inherit', fontSize: size, fontWeight: weight, lineHeight: 1.25,
+            color: miss ? MISS : color,
+            textDecoration: miss ? `underline 3px ${MISS}` : 'none',
+            textUnderlineOffset: 6,
+          }}>
+            {t.text}
+          </button>
+        );
+      })}
     </div>
   );
+}
+
+const NF_BLUE = '#7cc4ff';   // 知識書的小標題色：和內文分得出來，又不是語意色（teal＝答對）
+const pageNoStyle = {
+  alignSelf: 'flex-end', fontSize: 15, fontWeight: 800, color: 'rgba(139,163,190,0.8)',
+  minWidth: 28, textAlign: 'center',
+};
+
+// 一頁故事：插圖＋每個字都是可以點的按鈕。知識書多了小標題（圖上方）、圖說（圖下方小字）和頁碼。
+function StoryPage({ book, pageIdx, lines, marked, onTap }) {
+  const page = book.pages[pageIdx];
+  const kinds = lineKinds(page);
+  const nf = book.kind === 'nonfiction';
+  const rows = lines.map((tokens, l) => ({ tokens, l, kind: kinds[l] }));
+  const heading = rows.find(r => r.kind === 'heading');
+  const caption = rows.find(r => r.kind === 'caption');
+  const text = rows.filter(r => r.kind === 'text');
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: nf ? 10 : 16, alignItems: 'center' }}>
+      {heading && (
+        <div data-testid="page-heading" style={{ alignSelf: 'stretch', borderBottom: `3px solid ${NF_BLUE}55`, paddingBottom: 4 }}>
+          <WordLine tokens={heading.tokens} pageIdx={pageIdx} l={heading.l} marked={marked} onTap={onTap} size={30} color={NF_BLUE} weight={900} />
+        </div>
+      )}
+      <div style={{ width: '100%', maxWidth: 'min(560px, 52dvh)' }}>
+        <Illustration key={`${book.id}-${pageIdx}`} src={pageImage(book.id, pageIdx + 1)} emoji={page.emoji} />
+      </div>
+      {caption && (
+        <div data-testid="page-caption" style={{ fontStyle: 'italic' }}>
+          <WordLine tokens={caption.tokens} pageIdx={pageIdx} l={caption.l} marked={marked} onTap={onTap} size={20} color="rgba(200,214,229,0.9)" weight={600} />
+        </div>
+      )}
+      {/* 固定三行高：每頁行數不同時，下面的翻頁鍵才不會跳來跳去（家長要快速連按） */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center', justifyContent: 'center', minHeight: nf ? 110 : 132 }}>
+        {text.map(r => <WordLine key={r.l} tokens={r.tokens} pageIdx={pageIdx} l={r.l} marked={marked} onTap={onTap} />)}
+      </div>
+      {nf && <div data-testid="page-number" style={pageNoStyle}>{pageIdx + 1}</div>}
+    </div>
+  );
+}
+
+const featureTitle = { fontSize: 30, fontWeight: 900, color: NF_BLUE, marginBottom: 6 };
+const featureBox = {
+  width: '100%', display: 'flex', flexDirection: 'column', gap: 10,
+  background: 'rgba(10,22,38,0.75)', border: '2px solid rgba(26,44,61,0.95)', borderRadius: 18, padding: '18px 18px 12px',
+};
+
+// 目錄頁：每個段落一列（標題……頁碼），最後是 Words to Know；點一列就翻過去
+function ContentsPage({ book, onGo }) {
+  const rows = [...contentsOf(book), { heading: 'Words to Know', page: book.pages.length }];
+  return (
+    <div style={featureBox}>
+      <div style={featureTitle}>Contents</div>
+      {rows.map(r => (
+        <button key={r.page} data-testid="contents-row" onClick={() => onGo?.(r.page)} disabled={!onGo} style={{
+          display: 'flex', alignItems: 'baseline', gap: 10, padding: '8px 4px', background: 'none', border: 'none',
+          borderBottom: '1px dashed rgba(139,163,190,0.3)', cursor: onGo ? 'pointer' : 'default', fontFamily: 'inherit',
+          color: '#e6edf3', fontSize: 26, fontWeight: 800, textAlign: 'left',
+        }}>
+          <span style={{ flex: 1 }}>{r.heading}</span>
+          <span style={{ color: 'var(--dex-gold)' }}>{r.page}</span>
+        </button>
+      ))}
+      <div data-testid="page-number" style={pageNoStyle}>1</div>
+    </div>
+  );
+}
+
+// Words to Know：每個字配它那一頁的圖當縮圖；點字念出來，點「看第 n 頁」翻過去
+function GlossaryPage({ book, pageIdx, onSay, onGo }) {
+  const page = book.pages[pageIdx];
+  return (
+    <div style={featureBox}>
+      <div style={featureTitle}>Words to Know</div>
+      {page.glossary.map(({ word, page: n }) => (
+        <div key={word} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 84, flexShrink: 0 }}>
+            <Illustration src={pageImage(book.id, n)} emoji={book.pages[n - 1].emoji} small />
+          </div>
+          <button onClick={() => onSay(word)} style={{
+            flex: 1, background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
+            color: '#e6edf3', fontSize: 28, fontWeight: 900, padding: 0,
+          }}>{word}</button>
+          <button aria-label={`看第 ${n} 頁`} onClick={() => onGo?.(n)} disabled={!onGo} style={{
+            background: 'none', border: '2px solid rgba(26,44,61,0.95)', borderRadius: 12, padding: '6px 10px',
+            color: 'var(--dex-gold)', fontSize: 15, fontWeight: 800, cursor: onGo ? 'pointer' : 'default', fontFamily: 'inherit',
+          }}>{`第 ${n} 頁`}</button>
+        </div>
+      ))}
+      <div data-testid="page-number" style={pageNoStyle}>{pageIdx + 1}</div>
+    </div>
+  );
+}
+
+// 依頁的種類畫：目錄頁、詞彙頁、一般的圖文頁。onGo 為 null 時不能跳頁（回去找找看用）。
+function BookPage({ g, pageIdx, marked, onTap, onGo }) {
+  const page = g.book.pages[pageIdx];
+  if (page.contents) return <ContentsPage book={g.book} onGo={onGo} />;
+  if (page.glossary) return <GlossaryPage book={g.book} pageIdx={pageIdx} onSay={g.say} onGo={onGo} />;
+  return <StoryPage book={g.book} pageIdx={pageIdx} lines={g.pageTokens[pageIdx]} marked={marked} onTap={onTap} />;
 }
 
 function Speaker({ label, onClick }) {
@@ -145,7 +235,7 @@ function Lookback({ g }) {
   return (
     <>
       <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--dex-gold)' }}>📖 找找看答案在哪裡</div>
-      <StoryPage book={g.book} pageIdx={p} lines={g.pageTokens[p]} marked={null} onTap={(_, w) => g.say(w)} />
+      <BookPage g={g} pageIdx={p} marked={null} onTap={(_, w) => g.say(w)} onGo={null} />
       <div style={{ display: 'flex', gap: 10, width: '100%' }}>
         {pages.length > 1 && (
           <button style={navBtn(false)} disabled={i === 0} onClick={() => setI(i - 1)}>← 上一頁</button>
@@ -236,7 +326,7 @@ function ReadingQuizInner() {
       }}>
         {reading ? (
           <>
-            <StoryPage book={book} pageIdx={g.pageIdx} lines={g.pageTokens[g.pageIdx]} marked={g.marked} onTap={g.tapWord} />
+            <BookPage g={g} pageIdx={g.pageIdx} marked={g.marked} onTap={g.tapWord} onGo={g.goToPage} />
             <div style={{ display: 'flex', gap: 10, width: '100%' }}>
               <button style={{ ...navBtn(false), opacity: g.pageIdx === 0 ? 0.4 : 1 }} disabled={g.pageIdx === 0} onClick={g.prevPage}>
                 ← 上一頁

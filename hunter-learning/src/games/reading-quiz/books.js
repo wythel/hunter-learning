@@ -8,16 +8,24 @@
 //
 // 題目：choice 的 pages 是答案所在的那一頁；order 的 pages 是三頁的正確先後。
 // textOnly = 只看插圖答不出來、要讀了文字才知道（每本至少一題）。
+//
+// 知識類書（kind: 'nonfiction'，Book 27–30）多了知識書的版面，讓他練讀知識書的方法：
+// 第 1 頁是目錄頁 { contents: true }（由各頁 heading 自動產生），最後一頁是 Words to Know
+// { glossary: [{ word, page }] }；內容頁可以有 heading（段落開頭）和 caption（圖說）。
+// 頁碼 = book.pages 的 1-based 位置 = 圖檔編號，所以目錄頁 p1 沒有圖。
 import { normalizeWord } from '../../utils/readingLog';
 
 export const ORDER_PROMPT = 'What happened first, next, and last?';
 
-const order = (id, pages) => ({ id, type: 'order', prompt: ORDER_PROMPT, textOnly: false, pages });
+const order = (id, pages, prompt = ORDER_PROMPT) => ({ id, type: 'order', prompt, textOnly: false, pages });
 const choice = (id, prompt, page, textOnly, options) => ({
   id, type: 'choice', prompt, textOnly, pages: [page],
   options: options.map(([oid, emoji, label]) => ({ id: oid, emoji, label })),
   answer: options[0][0],                       // 第一個是正解；畫面上會洗牌
 });
+
+const CONTENTS = { contents: true, emoji: '📑' };
+const glossary = (entries) => ({ glossary: entries.map(([word, page]) => ({ word, page })), emoji: '📚' });
 
 export const BOOKS = [
   {
@@ -872,6 +880,116 @@ export const BOOKS = [
       order('q7', [4, 10, 14]),
     ],
   },
+
+  // ── 知識類書（Red，正式 PM 5）：自然科學，各練一種知識書寫法 ──
+  {
+    id: 'b27', number: 27, level: 5, kind: 'nonfiction', title: 'How to Grow a Bean',
+    pages: [
+      CONTENTS,
+      { heading: 'You Need', lines: ['You need a bean seed,', 'a cup, and some soil.'], caption: 'A bean seed is little.', emoji: '🫘' },
+      { lines: ['You need some water, too.'], emoji: '💧' },
+      { heading: 'What to Do', lines: ['First, put soil in the cup.'], emoji: '🥤' },
+      { lines: ['Next, make a hole in the soil.'], emoji: '👆' },
+      { lines: ['Put the bean in the hole.'], emoji: '🫘' },
+      { lines: ['Then give it some water.'], emoji: '💧' },
+      { lines: ['Last, put the cup in the sun.'], emoji: '☀️' },
+      { heading: 'Watch It Grow', lines: ['Look! A root comes out.'], caption: 'The root goes down.', emoji: '🌱' },
+      { lines: ['A green shoot comes up.'], emoji: '🌱' },
+      { lines: ['Leaves come out.'], caption: 'Leaves like the sun.', emoji: '🌿' },
+      { lines: ['Now you have a bean plant!'], emoji: '🪴' },
+      glossary([['seed', 2], ['soil', 2], ['root', 9], ['shoot', 10]]),
+    ],
+    questions: [
+      choice('q1', 'Look at the contents. Which page tells you how the bean grows?', 1, true,
+        [['p9', '📄', 'page 9'], ['p2', '📄', 'page 2'], ['p4', '📄', 'page 4']]),
+      order('q2', [4, 6, 8], 'What do you do first, next, and last?'),
+      choice('q3', 'Which way does the root go?', 9, true,
+        [['down', '⬇️', 'down'], ['up', '⬆️', 'up'], ['out', '↔️', 'out of the cup']]),
+      choice('q4', 'What do leaves like?', 11, true,
+        [['sun', '☀️', 'the sun'], ['dark', '🌑', 'the dark'], ['cold', '❄️', 'the cold']]),
+    ],
+  },
+  {
+    id: 'b28', number: 28, level: 5, kind: 'nonfiction', title: 'Frogs',
+    pages: [
+      CONTENTS,
+      { heading: 'Frog Eggs', lines: ['A mother frog lays eggs', 'in a pond.'], caption: 'Frog eggs are in jelly.', emoji: '🥚' },
+      { lines: ['The eggs are little and black.'], emoji: '⚫' },
+      { lines: ['The eggs stay in the water', 'for days and days.'], emoji: '💧' },
+      { heading: 'Tadpoles', lines: ['Tadpoles come out of the eggs.'], emoji: '🐟' },
+      { lines: ['A tadpole has a long tail.'], caption: 'Tadpoles swim with the tail.', emoji: '🐟' },
+      { lines: ['Tadpoles eat little green plants.'], emoji: '🌿' },
+      { heading: 'Little Frogs', lines: ['The tadpole gets legs.'], caption: 'Look at the back legs.', emoji: '🦵' },
+      { lines: ['The tail gets little.'], emoji: '🐸' },
+      { heading: 'Big Frogs', lines: ['Now it is a big frog!'], emoji: '🐸' },
+      { lines: ['Frogs can jump and swim.'], emoji: '🐸' },
+      { lines: ['Frogs eat bugs.'], caption: 'A frog can catch a fly.', emoji: '🪰' },
+      glossary([['pond', 2], ['eggs', 2], ['tadpole', 5], ['tail', 6]]),
+    ],
+    questions: [
+      choice('q1', 'Look at the contents. Which page tells you about tadpoles?', 1, true,
+        [['p5', '📄', 'page 5'], ['p2', '📄', 'page 2'], ['p10', '📄', 'page 10']]),
+      order('q2', [2, 6, 10]),
+      choice('q3', 'What does a tadpole swim with?', 6, true,
+        [['tail', '〰️', 'its tail'], ['legs', '🦵', 'its legs'], ['ears', '👂', 'its ears']]),
+      choice('q4', 'What do frogs eat?', 12, false,
+        [['bugs', '🪰', 'bugs'], ['apples', '🍎', 'apples'], ['fish', '🐟', 'big fish']]),
+    ],
+  },
+  {
+    id: 'b29', number: 29, level: 5, kind: 'nonfiction', title: 'Where Did the Ice Go?',
+    pages: [
+      CONTENTS,
+      { heading: 'Ice', lines: ['Ice is cold and hard.'], caption: 'This is an ice cube.', emoji: '🧊' },
+      { lines: ['Ben and Mia put ice', 'in two cups.'], emoji: '🥤' },
+      { lines: ['One cup goes in the sun.', 'One cup goes in the shade.'], emoji: '⛱️' },
+      { heading: 'In the Sun', lines: ['Look at the ice in the sun.', 'It is melting!'], caption: 'Water is in the cup.', emoji: '☀️' },
+      { lines: ['Look at the ice in the shade.', 'It is still big.'], emoji: '🧊' },
+      { lines: ['Now the ice in the sun', 'is gone!'], emoji: '💧' },
+      { heading: 'Why?', lines: ['The sun is hot.'], emoji: '☀️' },
+      { lines: ['Ice melts when it gets warm.'], emoji: '🌡️' },
+      { lines: ['The ice turns into water.'], caption: 'Melted ice is water.', emoji: '💧' },
+      { lines: ['Put the water in the freezer.', 'It turns back into ice!'], emoji: '❄️' },
+      glossary([['ice', 2], ['shade', 4], ['melt', 5], ['freezer', 11]]),
+    ],
+    questions: [
+      choice('q1', 'Look at the contents. Which page tells you why the ice melts?', 1, true,
+        [['p8', '📄', 'page 8'], ['p2', '📄', 'page 2'], ['p5', '📄', 'page 5']]),
+      choice('q2', 'Which ice melted?', 7, false,
+        [['sun', '☀️', 'the ice in the sun'], ['shade', '⛱️', 'the ice in the shade'], ['freezer', '❄️', 'the ice in the freezer']]),
+      choice('q3', 'What is melted ice?', 10, true,
+        [['water', '💧', 'water'], ['milk', '🥛', 'milk'], ['snow', '⛄', 'snow']]),
+      choice('q4', 'How can the water turn back into ice?', 11, true,
+        [['freezer', '❄️', 'Put it in the freezer.'], ['sun', '☀️', 'Put it in the sun.'], ['shake', '🫨', 'Shake the cup.']]),
+    ],
+  },
+  {
+    id: 'b30', number: 30, level: 5, kind: 'nonfiction', title: 'My Shadow',
+    pages: [
+      CONTENTS,
+      { heading: 'Morning', lines: ['I went out to play', 'in the morning.'], emoji: '🌅' },
+      { lines: ['The sun was low.'], caption: 'The sun was behind me.', emoji: '🌄' },
+      { lines: ['My shadow was long, long, long!', 'It was in front of me.'], emoji: '👤' },
+      { heading: 'Lunch Time', lines: ['At lunch time,', 'the sun was up high.'], emoji: '☀️' },
+      { lines: ['My shadow was little.'], caption: 'It was under my feet.', emoji: '👣' },
+      { lines: ['Then a cloud came.', 'My shadow went away!'], emoji: '☁️' },
+      { heading: 'After School', lines: ['After school,', 'the sun was low again.'], emoji: '🏫' },
+      { lines: ['My shadow was long again.'], emoji: '👤' },
+      { lines: ['I jumped.', 'My shadow jumped, too!'], emoji: '🤸' },
+      { lines: ['The sun makes my shadow.'], caption: 'No sun, no shadow!', emoji: '🌞' },
+      glossary([['low', 3], ['shadow', 4], ['high', 5], ['cloud', 7]]),
+    ],
+    questions: [
+      choice('q1', 'Look at the contents. Which page tells you about lunch time?', 1, true,
+        [['p5', '📄', 'page 5'], ['p2', '📄', 'page 2'], ['p8', '📄', 'page 8']]),
+      choice('q2', 'When was Mia\'s shadow little?', 6, false,
+        [['lunch', '🥪', 'at lunch time'], ['morning', '🌅', 'in the morning'], ['school', '🏫', 'after school']]),
+      choice('q3', 'Where was her shadow at lunch time?', 6, true,
+        [['feet', '👣', 'under her feet'], ['front', '👉', 'in front of her'], ['wall', '🧱', 'on the wall']]),
+      choice('q4', 'What made her shadow go away?', 7, false,
+        [['cloud', '☁️', 'a cloud'], ['pip', '🐶', 'Pip'], ['rain', '🌧️', 'the rain']]),
+    ],
+  },
 ];
 
 // 官方〈Key to the PMs〉(Scholastic) 每級 18 本故事書的字數中位數。新書的字數要落在該級附近。
@@ -906,8 +1024,24 @@ export function toTokens(line) {
   return line.split(' ').filter(Boolean).map(text => ({ text, word: normalizeWord(text) }));
 }
 
+// 一頁要讀的字，依畫面上的順序：小標題、內文、圖說。目錄頁和詞彙頁沒有要讀的字（只是重複）。
+export function readLines(page) {
+  return [page.heading, ...(page.lines || []), page.caption].filter(Boolean);
+}
+
+export function lineKinds(page) {
+  return [page.heading && 'heading', ...(page.lines || []).map(() => 'text'), page.caption && 'caption'].filter(Boolean);
+}
+
+export const hasPicture = (page) => !page.contents && !page.glossary;
+
+// 目錄：每個段落開頭（有 heading 的頁）一列，頁碼從 1 起算
+export function contentsOf(book) {
+  return book.pages.map((p, i) => (p.heading ? { heading: p.heading, page: i + 1 } : null)).filter(Boolean);
+}
+
 export function wordCount(book) {
-  return book.pages.flatMap(p => p.lines).flatMap(toTokens).filter(t => t.word).length;
+  return book.pages.flatMap(readLines).flatMap(toTokens).filter(t => t.word).length;
 }
 
 export function pageImage(bookId, n) {

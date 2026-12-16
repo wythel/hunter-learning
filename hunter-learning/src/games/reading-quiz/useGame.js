@@ -3,7 +3,7 @@ import { useSound } from '../../hooks/useSound';
 import { useSpeech } from '../../hooks/useSpeech';
 import { shuffle, delay } from '../../utils/math';
 import { recordSession } from '../../utils/readingLog';
-import { toTokens, wordCount } from './books';
+import { toTokens, wordCount, readLines } from './books';
 import { readingAccuracy, pmBand, isPass, readingStars } from './scoring';
 
 // 閱讀小書的狀態機：reading（他大聲讀、家長點錯字）→ quiz（理解題）→ result。
@@ -42,7 +42,8 @@ export function useGame({ book }) {
   const sound = useSound();
   const speak = useSpeech();
 
-  const pageTokens = useMemo(() => book.pages.map(p => p.lines.map(toTokens)), [book]);
+  // 每頁要讀的行（知識書含小標題與圖說）；目錄頁、詞彙頁是 []
+  const pageTokens = useMemo(() => book.pages.map(p => readLines(p).map(toTokens)), [book]);
   const totalWords = useMemo(() => wordCount(book), [book]);
   const pageCount = book.pages.length;
   const qCount = book.questions.length;
@@ -70,6 +71,10 @@ export function useGame({ book }) {
   // ── reading ────────────────────────────────────────────────
   const nextPage = useCallback(() => setPageIdx(i => Math.min(i + 1, pageCount - 1)), [pageCount]);
   const prevPage = useCallback(() => setPageIdx(i => Math.max(i - 1, 0)), []);
+  // 目錄、詞彙頁的「跳到第 n 頁」（n 從 1 起算，和書上印的頁碼一樣）
+  const goToPage = useCallback((n) => {
+    if (n >= 1 && n <= pageCount) setPageIdx(n - 1);
+  }, [pageCount]);
 
   const tapWord = useCallback((key, word) => {
     setMarked(prev => {
@@ -187,7 +192,7 @@ export function useGame({ book }) {
   return {
     phase,
     // reading
-    pageIdx, pageCount, pageTokens, marked, nextPage, prevPage, tapWord, startQuiz, say,
+    pageIdx, pageCount, pageTokens, marked, nextPage, prevPage, goToPage, tapWord, startQuiz, say,
     // quiz
     qIdx, qCount, question, options: prepped.options, orderChoices: prepped.orderChoices,
     orderPicked, attempt, feedback, lookback, chosen,

@@ -89,7 +89,8 @@ export function weakWords(log, limit = 20) {
 
 function weakOccurrences(book, words) {
   let n = 0;
-  for (const line of book.pages.flatMap(p => p.lines)) {
+  // 知識書的頁可能沒有 lines（目錄頁、詞彙頁），小標題和圖說也是要讀的字
+  for (const line of book.pages.flatMap(p => [p.heading, ...(p.lines || []), p.caption].filter(Boolean))) {
     for (const chunk of line.split(/\s+/)) {
       const w = normalizeWord(chunk);
       if (w && words[w]) n += 1;

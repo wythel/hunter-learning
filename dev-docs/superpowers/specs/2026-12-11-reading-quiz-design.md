@@ -232,3 +232,36 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
 - 已知限制：只按字數和句型定級，沒有像出版社那樣嚴格控制常見字表和新字比例，所以同一級裡我們的書可能偏難一點。
 - BC 參考（Abbotsford 學區給家長的 PM Benchmark 表）：一年級「達標」十一月 5–13、三月 11–16、六月 16–17。
 
+
+## Red 知識類書 Book 27–30（2026-12-16，家長審過文字）
+
+**為什麼：** 家長要 Red 等級、自然科學主題的書，目的是讓 Hunter **練讀知識類文章的方法**（看目錄、標題、圖說、詞彙頁），不只是換主題的故事書。家長選了做法 B：加上知識書的基本版面。
+
+**考慮過的做法**
+- A：只改寫法、版面不動。最快，但練不到目錄／標題／圖說，等於換主題的故事書。不選。
+- **B（選了）：** 加目錄頁、每段小標題、圖說、最後的 Words to Know 詞彙頁；部分題目練這些方法。
+- C：B 再加有箭頭標示的圖解。AI 每張圖不同，標示很難對準。這批不做。
+
+**規格**
+- 正式 PM 5（83–101 字）。官方 Red 的知識類書標在 PM 5–6，用 Red 學過的常見字加少數 Yellow 字；主題字（tadpole、shadow…）收進詞彙頁。每本 3–4 題。
+- 4 本各用一種知識書寫法：27 How to Grow a Bean（教步驟）、28 Frogs（介紹）、29 Where Did the Ice Go?（解釋）、30 My Shadow（記錄，Mia 第一人稱）。
+- 字數算「小標題＋內文＋圖說」，不算目錄和詞彙頁（那兩頁是重複的字）。
+
+**資料格式**（`books.js`）
+- 書加 `kind: 'nonfiction'`。內容頁可以有 `heading`（段落開頭那頁才有）和 `caption`（圖下一行小字）。兩者的字都可以點、都算進朗讀正確率。
+- 第一頁是目錄頁 `{ contents: true }`，內容由各頁 `heading` 自動產生（標題＋頁碼），點一列就跳到那頁。最後一頁是詞彙頁 `{ glossary: [{ word, page }] }`，每個字配那一頁的圖當小縮圖、標頁碼，點字會念。這兩頁沒有自己的插圖、不算朗讀正確率。
+- 知識書每頁右下角顯示頁碼（目錄才有用）。圖檔名 = 頁碼：`p0` 封面、`p2` 起是內容頁（`p1` 是目錄頁，沒圖）。
+- 題目沿用 `choice`／`order`。目錄題的 `pages` 指向目錄頁，「回去找找看」會翻到目錄。`order` 可以帶自己的 prompt（教步驟的書要問 "What do you do first, next, and last?"）。
+
+**插圖**
+- 不用水彩繪本風，改用清楚、偏寫實的兒童科普書插畫風（正式知識書多用照片），一眼看出是知識書。主角是植物、動物和現象；Ben、Mia 出現在 29、30（照舊用參考圖），27 只畫小孩的手。
+- 約 46 張，nano_banana_3，約 23 credits。
+
+**書架：** 4 本都是 PM 5，放在 Red 色階裡，封面卡加一個「📘 知識」小標，跟故事書分得出來。
+
+**做完後補記（插圖）**
+- 知識書的 prompt 開頭：`Clear, realistic children's science book illustration: bright natural colors, clean detailed painting, true-to-life plants, animals and objects, simple uncluttered background, no text, no letters, no words, no labels.` 有 Ben／Mia 時加 `Ben is the boy and Mia is the girl in the reference images: keep their faces, hair and clothes, painted in the same clear style as the rest of the picture.`（人物還是會偏繪本風，可以接受）。
+- **影子一定要寫方向**：「太陽在畫面最左邊、她背對太陽面向右、影子往右延伸」。第一版封面只寫 "the low sun behind her"，影子畫成朝向太陽，科學書不能這樣，重畫了。
+- 青蛙 p9「The tail gets little.」第一版看不到尾巴，重畫時要寫 "still has a SHORT stubby tail … clearly visible"。
+- 共 48 張（46 張＋2 張重畫），約 24 credits。
+
