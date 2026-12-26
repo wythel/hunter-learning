@@ -281,3 +281,27 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
 - 有一張蜘蛛網圖自己加了白邊，重畫時 prompt 加 "no white border, no frame"。
 - 圖表、筆記本頁面要寫 "no numbers"、"only simple drawn bars, no writing"，避免出現亂碼字。
 
+## Yellow 故事書 Book 35–40（2026-12-25，家長審過文字）
+
+全部標 **PM 8**，每本 150–153 字、15 頁、7 題（6 題選擇＋1 題排順序）：
+
+- Book 35 The Big Box（151 字）：兄妹搶紙箱，箱子破了，最後一起做成城堡火箭
+- Book 36 The New Boy（153 字）：Leo 剛來、還在學英文，Ben 用畫圖約他踢球
+- Book 37 The Library Book（150 字）：Pip 咬壞圖書館的書，Mia 說實話
+- Book 38 The Lights Go Out（152 字）：停電，廚房有怪聲，結果是 Pip
+- Book 39 Pip and the Ducks（152 字）：五隻小鴨少一隻，Pip 找到牠
+- Book 40 Lost at the Store（151 字）：Mia 在店裡走丟，留在原地找店員幫忙
+
+**新配角的外觀描述**（沒有參考圖，畫續集時照抄）
+- Leo：`boy with short wavy dark-brown hair, light tan skin, teal hoodie, beige pants`
+- 老師：`woman teacher (curly brown hair, orange cardigan, a whistle around her neck)`
+- 圖書館員：`a kind man librarian (short white beard, brown sweater vest over a light-blue shirt)`
+- 店員：`a woman store worker (black hair in a bun, green apron over a white shirt)`
+- Mia 借的書：`a picture book with a brown bear on its blue cover, no writing`
+
+**插圖注意事項**（96 張＋10 張重畫，約 53 credits）
+- 會重複出現的東西，每一頁都要重寫外觀。只寫 "an open picture book" 時，藍色的書變成紅色。
+- 停電的場景要寫 "INDOORS … every lamp off"。只寫暗，門口會有燈；只寫 "a very dark house"，人會跑到屋外。
+- 晚上的故事，每張有窗戶的圖都要寫窗外是夜空。
+- 數量要寫死："exactly five … in total"；只要一隻時加 "only one duckling in the whole picture"。
+- 「走去圖書館」要寫 "seen from behind, going toward the door"，不然會畫成走出來。

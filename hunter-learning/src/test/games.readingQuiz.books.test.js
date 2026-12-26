@@ -48,7 +48,7 @@ describe('PM colour bands', () => {
   it('lists only bands that have books, lowest first', () => {
     expect(bandsWithBooks().map(b => b.id)).toEqual(['red', 'yellow', 'green']);
     expect(booksForBand('red').map(b => b.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 27, 28, 29, 30]);
-    expect(booksForBand('yellow').map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 31, 32, 33, 34]);
+    expect(booksForBand('yellow').map(b => b.number)).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]);
     expect(booksForBand('nope')).toEqual([]);
   });
 });
