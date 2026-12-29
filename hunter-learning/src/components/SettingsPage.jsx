@@ -7,7 +7,7 @@ import DexFrame from '../components/DexFrame';
 import { rosterByPath } from '../utils/pokemonRoster';
 import { pokemonArtwork } from '../utils/pokemon';
 
-export default function SettingsPage({ title, icon, settings, onStart, footer }) {
+export default function SettingsPage({ title, icon, settings, onStart, footer, intro }) {
   const navigate = useNavigate();
   const location = useLocation();
   const entry = rosterByPath[location.pathname];
@@ -69,10 +69,13 @@ export default function SettingsPage({ title, icon, settings, onStart, footer })
               }}>
                 {title}
               </div>
+              {intro && (
+                <div style={{ marginTop: 6, fontSize: 15, fontWeight: 700, color: 'rgba(139,163,190,0.85)' }}>{intro}</div>
+              )}
             </div>
 
-            {/* Settings card */}
-            <div style={{
+            {/* Settings card（沒有選項的遊戲不畫空卡） */}
+            {settings.length > 0 && <div style={{
               background: 'rgba(10,22,38,0.92)',
               border: '1px solid rgba(26,44,61,0.95)',
               borderRadius: 24, padding: '22px 20px',
@@ -82,7 +85,7 @@ export default function SettingsPage({ title, icon, settings, onStart, footer })
               <Stack gap={20}>
                 {settings.map((s, i) => <OptionGroup key={i} {...s} />)}
               </Stack>
-            </div>
+            </div>}
 
             {footer}
 

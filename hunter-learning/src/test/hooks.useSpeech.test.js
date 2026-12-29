@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { pickVoice } from '../hooks/useSpeech';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { pickVoice, useVoiceMissing } from '../hooks/useSpeech';
 
 const v = (name, lang) => ({ name, lang });
 
@@ -40,5 +41,43 @@ describe('pickVoice', () => {
   it('handles underscore lang codes (Android) and an empty list', () => {
     expect(pickVoice([v('English', 'en_US')], 'en-US').name).toBe('English');
     expect(pickVoice([], 'en-US')).toBeNull();
+  });
+});
+
+describe('Mandarin without a Mandarin voice', () => {
+  it('never reads Mandarin with a Cantonese voice', () => {
+    expect(pickVoice([v('Sinji', 'zh-HK'), v('Android', 'zh_HK')], 'zh-TW')).toBeNull();
+    expect(pickVoice([v('Hant HK', 'zh-Hant-HK')], 'zh-TW')).toBeNull();
+    expect(pickVoice([v('Sinji', 'zh-HK'), v('婷婷', 'zh-CN')], 'zh-TW').name).toBe('婷婷');
+  });
+});
+
+describe('useVoiceMissing', () => {
+  let voices, listeners;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    voices = []; listeners = [];
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => voices,
+      addEventListener: (_, fn) => listeners.push(fn),
+      removeEventListener: () => {},
+    });
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('waits for a slow voice list before saying Mandarin is missing', () => {
+    const { result } = renderHook(() => useVoiceMissing('zh-TW'));
+    expect(result.current).toBe(false);
+    act(() => { vi.advanceTimersByTime(2500); });
+    expect(result.current).toBe(true);
+    voices = [v('美佳', 'zh-TW')];
+    act(() => { listeners.forEach(fn => fn()); });
+    expect(result.current).toBe(false);
+  });
+
+  it('reports a device that only has other languages', () => {
+    voices = [v('Samantha', 'en-US'), v('Sinji', 'zh-HK')];
+    const { result } = renderHook(() => useVoiceMissing('zh-TW'));
+    expect(result.current).toBe(true);
   });
 });

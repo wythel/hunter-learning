@@ -19,6 +19,7 @@ export const POKEMON_ROSTER = [
   { path: '/sentence-listen', id: 441, name: '聒噪鳥',   color: '#3F7FD9' },
   { path: '/word-picture',  id: 201, name: '未知圖騰',   color: '#C2557A' },
   { path: '/reading-quiz',  id: 63,  name: '凱西',       color: '#A0522D' },
+  { path: '/hanzi-books',   id: 54,  name: '可達鴨',     color: '#F2E394' },
 ];
 
 export const rosterByPath = Object.fromEntries(

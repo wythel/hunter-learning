@@ -29,6 +29,7 @@ const GAMES = [
   { path: '/sentence-listen', title: '英文聽句', desc: '聽句子排單字！' },
   { path: '/word-picture',  title: '看字選圖',   desc: '讀字找圖片！' },
   { path: '/reading-quiz',  title: '閱讀小書',   desc: '讀故事、答問題！' },
+  { path: '/hanzi-books',   title: '認字小書',   desc: '自己讀中文書！' },
 ];
 
 function hexToRgb(hex) {

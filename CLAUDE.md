@@ -47,6 +47,18 @@
   讀取時逐筆過濾壞資料，存取都包 try/catch（Safari 無痕會丟例外）。改格式要升版號。
 - 家長看的紀錄頁是第三條 route：`/reading-quiz/log`。
 
+## 認字小書（`hanzi-books`）
+
+Hunter 平常講中文，但還沒認字、也還沒學注音。所以直接把聲音、意思和字連起來：一關學 4 個字，再讀一本只用學過的字寫的小書。
+設計在 `dev-docs/superpowers/specs/2026-12-29-hanzi-books-design.md`。
+
+- 字表和書在 `data.js`（家長審過，一字不改）。**每本書只能用到當關為止學過的字**，`games.hanziBooks.data.test.js` 守著。
+- 一關的步驟由 `useGame.js` 的 `buildSteps` 展開：複習舊字 → 學字 → 聽音找字 → 排句子 → 讀小書。
+- 進度和不熟的字在 `src/utils/hanziLog.js`（localStorage key `hunter.hanzi.v1`）。不能併進 `readingLog`：它的 `normalizeWord` 會濾掉中文字。
+- 插圖在 `public/hanzi/<levelId>/p<n>.webp`（p0 封面，每張 ≤ 60KB）。目前只有 h1 有圖；畫好一關就把該關的 `art` 改成 `true`，測試會檢查圖有沒有齊。
+- 「大狗」是比 Ben 還高的奶油色長毛成犬（棕耳、紅項圈），不是 Pip。Pip 是小狗崽，畫成「大狗」會教錯「大」；h3 的「小狗」才用 Pip 的樣子。畫續集用 `h1/p4` 當參考圖。
+- 中文語音一定要國語：`pickVoice` 會排除 `zh-HK`／`zh-MO`（粵語），沒有國語語音時 `useVoiceMissing` 會讓畫面提示請大人唸。
+
 ## Pokémon 圖鑑機主題（2026-09 全站換膚）
 
 全站視覺是一台紅色 Pokédex。設計與決策紀錄在 `dev-docs/superpowers/specs/2026-09-06-pokemon-theme-design.md`。
@@ -57,11 +69,11 @@
 - **`DexStrip`** — 26px 紅色頂條，放在每個遊戲畫面 `<GameLayout>` 的第一個 child。
   `props: { onBack, progress?, right? }`；`right` 給計時模式塞 `<TimeBar>`。
   **26px 高度是 load-bearing**：遊戲畫面是 `height:100dvh` + `overflow:hidden`，頂條長高就會把遊戲擠出畫面。有測試守著。
-- **`utils/pokemonRoster.js`** — 18 個遊戲對寶可夢的唯一真實來源（`path`／`id`／中文名／卡片色）。
+- **`utils/pokemonRoster.js`** — 19 個遊戲對寶可夢的唯一真實來源（`path`／`id`／中文名／卡片色）。
   **新增遊戲時必須補一筆**，否則 `Lobby` 會在 `rosterByPath[path]` 解構時整頁白掉。
-  `utils.pokemonRoster.test.js` 硬寫了 18 組對照，改配對要連測試一起改（刻意的）。
+  `utils.pokemonRoster.test.js` 硬寫了 19 組對照，改配對要連測試一起改（刻意的）。
 - **`utils/pokemon.js`** — `pokemonSprite(id)` 是 96×96 經典 sprite（約 600 bytes，大廳卡片與小圖示用）；
-  `pokemonArtwork(id)` 是官方 artwork（115–200KB，hero 與對戰畫面用）。大廳 18 張若用 artwork 會是 2.3MB，別換。
+  `pokemonArtwork(id)` 是官方 artwork（115–200KB，hero 與對戰畫面用）。大廳 19 張若用 artwork 會是 2.3MB，別換。
 
 ### 返回守衛（誤觸返回手勢不會踢掉整局）
 
@@ -69,7 +81,7 @@
 在進遊戲時往 `history` 疊一個「哨兵」entry——複製 router 寫的 `state`（`usr`/`key`/`idx`）再蓋一個標記，
 **網址一個字都不改**，所以 HashRouter 完全不會察覺。返回手勢先吃掉哨兵，hook 攔到 `popstate` 後補回哨兵並跳 `ExitConfirm`。
 
-- 掛在 `DexStrip` 裡，所以 **18 個 `Game.jsx` 都不用改**；`DexStrip` 只在遊戲進行中出現，正好就是該擋的區間。
+- 掛在 `DexStrip` 裡，所以 **19 個 `Game.jsx` 都不用改**；`DexStrip` 只在遊戲進行中出現，正好就是該擋的區間。
 - `DexStrip` 的 ← 按鈕也走同一個確認框。
 - `ResultScreen` 掛載時呼叫 `releaseBackGuard()` 收掉哨兵，否則結算畫面第一次滑返回會「沒反應」。
   加新的結束畫面（不走 `ResultScreen` 的）記得也要收。

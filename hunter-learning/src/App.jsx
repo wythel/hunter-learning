@@ -39,6 +39,8 @@ import WordPictureGame     from './games/word-picture/Game';
 import ReadingQuizSettings from './games/reading-quiz/Settings';
 import ReadingQuizGame     from './games/reading-quiz/Game';
 import ReadingLogPage      from './games/reading-quiz/ReadingLog';
+import HanziBooksSettings from './games/hanzi-books/Settings';
+import HanziBooksGame     from './games/hanzi-books/Game';
 
 // 開始玩某個遊戲就記下來，大廳用它把最近玩過的排到最前面
 function RecentGameTracker() {
@@ -99,6 +101,8 @@ export default function App() {
         <Route path="/reading-quiz"         element={<ReadingQuizSettings />} />
         <Route path="/reading-quiz/play"    element={<ReadingQuizGame />} />
         <Route path="/reading-quiz/log"     element={<ReadingLogPage />} />
+        <Route path="/hanzi-books"          element={<HanziBooksSettings />} />
+        <Route path="/hanzi-books/play"     element={<HanziBooksGame />} />
       </Routes>
     </HashRouter>
   );

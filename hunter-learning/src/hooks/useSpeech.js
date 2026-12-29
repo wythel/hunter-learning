@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 // 只設 u.lang 不指定 voice 時，瀏覽器會自己挑——在中文系統的 Mac/iPad 上常常挑到
 // 系統預設的「美佳」用中文腔唸英文，或是 en-US 清單字母序最前面的 Albert、Bad News
@@ -22,6 +22,9 @@ const ODD = [
 
 const norm = (s) => String(s || '').replace('_', '-').toLowerCase();
 
+// 香港／澳門的 zh 語音唸的是粵語。要國語時寧可沒有聲音，也不能教錯音。
+const isCantonese = (lang) => /^zh.*-(hk|mo|yue)\b/.test(lang);
+
 export function pickVoice(voices, lang) {
   const want = norm(lang);
   const base = want.split('-')[0];
@@ -30,6 +33,7 @@ export function pickVoice(voices, lang) {
   for (const v of voices || []) {
     const vl = norm(v.lang);
     if (vl.split('-')[0] !== base) continue;
+    if (base === 'zh' && isCantonese(vl) && !isCantonese(want)) continue;
     const name = norm(v.name);
     let score = vl === want ? 100 : 50;
     const pref = PREFERRED.findIndex(p => name.startsWith(p));
@@ -60,11 +64,38 @@ export function useSpeech() {
       u.lang = lang;
       u.rate = rate;
       // 清單還沒載入時 pickVoice 回 null，就只靠 lang
-      const voice = pickVoice(window.speechSynthesis.getVoices(), lang);
+      const voices = window.speechSynthesis.getVoices();
+      const voice = pickVoice(voices, lang);
+      // 清單有了卻沒有國語：讓瀏覽器自己挑會用粵語或英文腔唸，不如不出聲
+      if (!voice && voices.length && norm(lang).startsWith('zh')) return;
       if (voice) u.voice = voice;
       window.speechSynthesis.speak(u);
     } catch {
       /* 無語音支援時安靜略過 */
     }
   }, []);
+}
+
+const VOICE_WAIT_MS = 2500;
+
+// 這台裝置是不是唸不出這個語言。語音清單可能晚一點才載入，所以空清單先等一下再下結論。
+export function useVoiceMissing(lang) {
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    const check = (final) => {
+      const voices = synth?.getVoices() || [];
+      if (!voices.length && !final) return;
+      setMissing(!pickVoice(voices, lang));
+    };
+    const onChange = () => check(false);
+    check(false);
+    const timer = setTimeout(() => check(true), VOICE_WAIT_MS);
+    synth?.addEventListener?.('voiceschanged', onChange);
+    return () => {
+      clearTimeout(timer);
+      synth?.removeEventListener?.('voiceschanged', onChange);
+    };
+  }, [lang]);
+  return missing;
 }
