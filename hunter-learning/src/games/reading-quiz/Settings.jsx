@@ -1,29 +1,33 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SettingsPage from '../../components/SettingsPage';
-import { booksForBand, bandsWithBooks, pageImage } from './books';
+import { BOOKS, booksForBand, bandsWithBooks, pageImage } from './books';
 import { loadLog, pickBook } from '../../utils/readingLog';
 
 // lint 設定沒有 jsx-uses-vars，<motion.button> 會被誤報 unused；先取成大寫變數
 const MotionButton = motion.button;
 
-// 書架：每本書一張封面卡。預設選 pickBook 的建議（沒讀過的 → 沒過關的 → 弱點字多的），
-// 小朋友也可以自己點別本。
-function BookShelf({ books, selectedId, suggestedId, passed, onSelect }) {
+// 書架：每本書一張封面卡，點了就開始讀（沒有「開始挑戰」鍵）。
+// pickBook 的建議（沒讀過的 → 沒過關的 → 弱點字多的）排第一本、加金框，其餘照編號。
+// returnId 是剛從哪本書退出來：捲回那張封面，不用從頭找。
+function BookShelf({ books, suggestedId, returnId, passed, onOpen }) {
+  const returnRef = useRef(null);
+  useEffect(() => { returnRef.current?.scrollIntoView?.({ block: 'center' }); }, []);   // 只在剛回到書架時捲一次
+  const shelf = [...books.filter(b => b.id === suggestedId), ...books.filter(b => b.id !== suggestedId)];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-      <div style={{ fontSize: 12, color: 'rgba(139,163,190,0.65)', fontWeight: 800, letterSpacing: '0.09em' }}>選一本書</div>
+      <div style={{ fontSize: 12, color: 'rgba(139,163,190,0.65)', fontWeight: 800, letterSpacing: '0.09em' }}>點一本書開始讀</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-        {books.map(b => {
-          const active = b.id === selectedId;
-          const tag = b.id === suggestedId ? '⭐ 建議' : passed.has(b.id) ? '✅ 過關' : '';
+        {shelf.map(b => {
+          const active = b.id === suggestedId;
+          const tag = active ? '⭐ 建議' : passed.has(b.id) ? '✅ 過關' : '';
           return (
             <MotionButton
               key={b.id}
-              aria-pressed={active}
+              ref={b.id === returnId ? returnRef : null}
               whileTap={{ scale: 0.95 }}
-              onClick={() => onSelect(b.id)}
+              onClick={() => onOpen(b.id)}
               style={{
                 padding: 6, borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit',
                 display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'stretch', textAlign: 'left',
@@ -58,27 +62,30 @@ function BookShelf({ books, selectedId, suggestedId, passed, onSelect }) {
 
 export default function ReadingQuizSettings() {
   const navigate = useNavigate();
+  const returnId = useLocation().state?.bookId;   // 從書裡退出來時 Game 會帶回來
   // 書架照正式 PM 的色階分（Red 3–5、Yellow 6–8…），每本封面標自己的 PM 級數。
-  // 只列出有書的色階；預設打開最高的那一個（他練到哪就從哪開始），低的還是點得回去
+  // 只列出有書的色階；剛從書裡退出來就回到那本的色階，否則打開最高的（他練到哪就從哪開始）
   const bands = bandsWithBooks();
-  const [band, setBand] = useState(bands[bands.length - 1].id);
+  const [band, setBand] = useState(() => {
+    const from = BOOKS.find(b => b.id === returnId);
+    return (bands.find(x => from && from.level >= x.from && from.level <= x.to) || bands[bands.length - 1]).id;
+  });
   const [log] = useState(loadLog);
   const books = booksForBand(band);
   const suggested = pickBook(books, log);
-  const [picked, setPicked] = useState(null);   // null = 還沒自己選，跟著建議
-  const book = books.find(b => b.id === picked) || suggested;
   const passed = new Set(log.sessions.filter(s => s.passed).map(s => s.bookId));
 
   const settings = [{
     label: '等級',
     options: bands.map(x => ({ value: x.id, icon: x.icon, text: x.name, sub: `PM ${x.from}–${x.to}` })),
     selected: band,
-    onChange: v => { setBand(v); setPicked(null); },
+    onChange: setBand,
   }];
 
   const footer = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <BookShelf books={books} selectedId={book?.id} suggestedId={suggested?.id} passed={passed} onSelect={setPicked} />
+      <BookShelf books={books} suggestedId={suggested?.id} returnId={returnId} passed={passed}
+        onOpen={bookId => navigate('/reading-quiz/play', { state: { bookId } })} />
       <button
         onClick={() => navigate('/reading-quiz/log')}
         style={{
@@ -98,7 +105,6 @@ export default function ReadingQuizSettings() {
       icon="📖"
       settings={settings}
       footer={footer}
-      onStart={() => book && navigate('/reading-quiz/play', { state: { bookId: book.id } })}
     />
   );
 }

@@ -303,7 +303,7 @@ function ReadingQuizInner() {
           { icon: '📝', label: '讀錯的字', value: unique.length ? unique.join(', ') : '沒有 🎉' },
         ]}
         onRetry={() => navigate('/reading-quiz/play', { state: { bookId: book.id } })}
-        onMenu={() => navigate('/reading-quiz')}
+        onMenu={() => navigate('/reading-quiz', { state: { bookId: book.id } })}
         onLobby={() => navigate('/')}
       />
     );
@@ -315,7 +315,7 @@ function ReadingQuizInner() {
   return (
     <GameLayout>
       <DexStrip
-        onBack={() => navigate('/reading-quiz')}
+        onBack={() => navigate('/reading-quiz', { state: { bookId: book.id } })}
         progress={reading ? `第 ${g.pageIdx + 1} / ${g.pageCount} 頁` : `第 ${g.qIdx + 1} / ${g.qCount} 題`}
       />
       <StarField />

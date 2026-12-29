@@ -39,6 +39,8 @@
   插圖不是水彩，是清楚偏寫實的科普畫風（prompt 開頭見設計文件）。畫影子一定要寫明太陽在哪一邊、影子朝反方向，不寫會畫反。
   這三批原本標成網站自訂的「PM 3／4／5」，後來發現實際難度高很多才改標。
 - 書架依色階分（Red／Yellow／Blue／Green，`BANDS`），封面標「Book n · PM x」；只顯示有書的色階，預設打開最高的。
+  **點封面就直接開始讀**（家長要求，2026-12-29），所以不傳 `onStart` 給 `SettingsPage`，就沒有「開始挑戰」鍵。
+  建議的書排第一本；`Game` 離開時用 `state: { bookId }` 帶回書架，書架會開回那本的色階並捲到它。
 - 沒有參考圖的配角（Sam、Lily、小貓 Smoky、老師、倉鼠 Peanut、獸醫）靠 prompt 裡一字不差的外觀描述維持一致；描述抄在設計文件最後，畫續集時照抄。
 - 畫腳踏車時 prompt 要明寫 "two-wheeled, absolutely no training wheels"——不寫的話 b15 有一半的圖會自己加輔助輪，故事就不成立。
 - 插圖放 **`public/reading/<bookId>/p<n>.webp`**（p0 封面、p1–p15），檔名固定不 hash，所以部署清 `docs/assets/` 時不用管它們。

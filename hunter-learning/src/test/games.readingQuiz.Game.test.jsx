@@ -10,7 +10,7 @@ vi.mock('../hooks/useSound', () => ({
     gameOver: vi.fn(), flip: vi.fn(), match: vi.fn(), mismatch: vi.fn(),
   }),
 }));
-const { speakSpy, loc } = vi.hoisted(() => ({ speakSpy: vi.fn(), loc: { bookId: 'b1' } }));
+const { speakSpy, navSpy, loc } = vi.hoisted(() => ({ speakSpy: vi.fn(), navSpy: vi.fn(), loc: { bookId: 'b1' } }));
 vi.mock('../hooks/useSpeech', () => ({ useSpeech: () => speakSpy }));
 vi.mock('../components/StarField', () => ({ default: () => null }));
 vi.mock('../utils/math', async () => {
@@ -21,7 +21,7 @@ vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
   return {
     ...actual,
-    useNavigate: () => vi.fn(),
+    useNavigate: () => navSpy,
     useLocation: () => ({ key: 'test', pathname: '/reading-quiz/play', state: { bookId: loc.bookId } }),
   };
 });
@@ -49,6 +49,7 @@ const next = () => fireEvent.click(screen.getByRole('button', { name: /下一頁
 beforeEach(() => {
   localStorage.clear();
   speakSpy.mockClear();
+  navSpy.mockClear();
   loc.bookId = 'b1';
 });
 
@@ -103,6 +104,14 @@ describe('reading-quiz Game', () => {
     const log = loadLog();
     expect(log.sessions).toHaveLength(1);
     expect(log.words.said.misses).toBe(1);
+  });
+
+  it('leaving mid-book tells the shelf which book it came from', () => {
+    loc.bookId = 'b40';
+    renderGame();
+    fireEvent.click(screen.getByRole('button', { name: '返回' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /離開/ }));
+    expect(navSpy).toHaveBeenCalledWith('/reading-quiz', { state: { bookId: 'b40' } });
   });
 
   it('leaving mid-book records nothing', () => {

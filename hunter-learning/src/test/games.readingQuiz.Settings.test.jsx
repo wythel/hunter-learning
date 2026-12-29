@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
@@ -14,8 +14,10 @@ vi.mock('../components/StarField', () => ({ default: () => null }));
 import ReadingQuizSettings from '../games/reading-quiz/Settings';
 import { recordSession } from '../utils/readingLog';
 
-const renderSettings = () => render(
-  <MantineProvider><MemoryRouter><ReadingQuizSettings /></MemoryRouter></MantineProvider>
+const renderSettings = (state) => render(
+  <MantineProvider>
+    <MemoryRouter initialEntries={[{ pathname: '/reading-quiz', state }]}><ReadingQuizSettings /></MemoryRouter>
+  </MantineProvider>
 );
 
 const pass = (bookId) => recordSession({
@@ -27,7 +29,7 @@ beforeEach(() => {
   navigateSpy.mockClear();
 });
 
-const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /Red/ }));
+const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /PM 3–5/ }));
 
 describe('ReadingQuizSettings — choosing a book', () => {
   it('opens on the highest band (Green, PM 12–14) with its four books', () => {
@@ -71,22 +73,54 @@ describe('ReadingQuizSettings — choosing a book', () => {
     expect(screen.getAllByTestId('book-cover')).toHaveLength(14);
   });
 
-  it('pre-selects the suggested book and marks it', () => {
+  it('puts the suggested book first on the shelf and marks it', () => {
     pass('b1');
     renderSettings();
     showLevel3();
-    const b2 = screen.getByRole('button', { name: /Mia Can Help/ });
-    expect(b2).toHaveAttribute('aria-pressed', 'true');
-    expect(b2).toHaveTextContent('建議');
-    expect(screen.getByRole('button', { name: /Where Is Pip\?/ })).toHaveTextContent('✅');
+    const shelf = screen.getAllByTestId('book-cover').map(img => img.closest('button'));
+    expect(shelf[0]).toHaveTextContent('Mia Can Help');
+    expect(shelf[0]).toHaveTextContent('⭐ 建議');
+    expect(shelf[1]).toHaveTextContent('Where Is Pip?');   // 其餘照編號
+    expect(shelf[1]).toHaveTextContent('✅');
+    expect(screen.getAllByText('⭐ 建議')).toHaveLength(1);
   });
 
-  it('starts the book the child tapped, not the suggested one', () => {
+  it('starts a book as soon as its cover is tapped, with no start button', () => {
     renderSettings();
     showLevel3();
+    expect(screen.queryByRole('button', { name: /開始挑戰/ })).toBeNull();
+    expect(navigateSpy).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /The Snowman/ }));
-    expect(screen.getByRole('button', { name: /The Snowman/ })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByRole('button', { name: /開始挑戰/ }));
+    expect(navigateSpy).toHaveBeenCalledTimes(1);
     expect(navigateSpy).toHaveBeenCalledWith('/reading-quiz/play', { state: { bookId: 'b5' } });
+  });
+});
+
+describe('ReadingQuizSettings — coming back from a book', () => {
+  const scrolled = vi.fn();
+  beforeEach(() => {
+    scrolled.mockClear();
+    Element.prototype.scrollIntoView = function () { scrolled(this.textContent); };
+  });
+  afterEach(() => { delete Element.prototype.scrollIntoView; });
+
+  it('reopens the shelf of that book and scrolls to it', () => {
+    renderSettings({ bookId: 'b40' });
+    expect(screen.getAllByTestId('book-cover')).toHaveLength(22);
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(scrolled.mock.calls[0][0]).toContain('Lost at the Store');
+  });
+
+  it('does not scroll back again when the child switches bands', () => {
+    renderSettings({ bookId: 'b40' });
+    showLevel3();
+    fireEvent.click(screen.getByRole('button', { name: /Yellow/ }));
+    expect(scrolled).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the highest band without scrolling when there is no book to return to', () => {
+    renderSettings({ bookId: 'nope' });
+    expect(screen.getByRole('button', { name: /The Lost Mitten/ })).toBeInTheDocument();
+    expect(scrolled).not.toHaveBeenCalled();
   });
 });

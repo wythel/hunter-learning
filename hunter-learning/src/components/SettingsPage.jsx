@@ -89,8 +89,8 @@ export default function SettingsPage({ title, icon, settings, onStart, footer, i
 
             {footer}
 
-            {/* Start button */}
-            <motion.button
+            {/* Start button（點選項就直接開始的遊戲不傳 onStart，就不畫） */}
+            {onStart && <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={onStart}
               style={{
@@ -112,7 +112,7 @@ export default function SettingsPage({ title, icon, settings, onStart, footer, i
                 pointerEvents: 'none',
               }} />
               ▶ 開始挑戰！
-            </motion.button>
+            </motion.button>}
           </Stack>
         </motion.div>
       </div>
