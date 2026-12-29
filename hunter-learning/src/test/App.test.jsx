@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, cleanup } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 
 // Mock all game/page components to avoid complex renders
@@ -45,6 +45,7 @@ vi.mock('../games/math-mole/Game', () => ({
 }));
 
 import App from '../App';
+import { loadRecent } from '../utils/recentGames';
 
 describe('App routing', () => {
   it('renders Lobby at default hash route /', () => {
@@ -74,5 +75,19 @@ describe('App routing', () => {
       </MantineProvider>
     );
     expect(container.querySelector('[data-testid="lobby"]')).toBeInTheDocument();
+  });
+
+  it('records a game once it is played, but not when only its settings are opened', () => {
+    localStorage.clear();
+    const open = (hash) => {
+      window.location.hash = hash;
+      render(<MantineProvider><App /></MantineProvider>);
+      cleanup();
+    };
+    open('#/chain-math');
+    expect(loadRecent()).toEqual([]);
+    open('#/math-mole/play');
+    expect(loadRecent()).toEqual(['/math-mole']);
+    window.location.hash = '#/';
   });
 });

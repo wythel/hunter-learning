@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { HashRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { playedGamePath, recordPlayed } from './utils/recentGames';
 import Lobby from './pages/Lobby';
 import MathBattleSettings from './games/math-battle/Settings';
 import MathBattleGame    from './games/math-battle/Game';
@@ -39,9 +40,20 @@ import ReadingQuizSettings from './games/reading-quiz/Settings';
 import ReadingQuizGame     from './games/reading-quiz/Game';
 import ReadingLogPage      from './games/reading-quiz/ReadingLog';
 
+// 開始玩某個遊戲就記下來，大廳用它把最近玩過的排到最前面
+function RecentGameTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = playedGamePath(pathname);
+    if (path) recordPlayed(path);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <HashRouter>
+      <RecentGameTracker />
       <Routes>
         <Route path="/"                   element={<Lobby />} />
         <Route path="/math-battle"        element={<MathBattleSettings />} />

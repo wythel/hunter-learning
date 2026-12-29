@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Text } from '@mantine/core';
 import { motion } from 'framer-motion';
@@ -5,8 +6,10 @@ import StarField from '../components/StarField';
 import DexFrame from '../components/DexFrame';
 import { rosterByPath } from '../utils/pokemonRoster';
 import { pokemonSprite, pokemonArtwork } from '../utils/pokemon';
+import { loadRecent, sortByRecent } from '../utils/recentGames';
 
 // Each game has a unique signature colour (now sourced from the Pokemon roster)
+// 這裡的順序是預設排列；玩過的遊戲會依最近順序排到前面
 const GAMES = [
   { path: '/math-battle',   title: '算數大戰',   desc: '打敗怪物！' },
   { path: '/chain-math',    title: '連鎖算數',   desc: '連續計算！' },
@@ -107,6 +110,7 @@ function GameCard({ game, index, onPlay }) {
 
 export default function Lobby() {
   const navigate = useNavigate();
+  const [games] = useState(() => sortByRecent(GAMES, loadRecent()));
 
   return (
     <DexFrame dexNo="No.015">
@@ -173,7 +177,7 @@ export default function Lobby() {
             gridTemplateColumns: '1fr 1fr',
             gap: 12,
           }}>
-            {GAMES.map((g, i) => (
+            {games.map((g, i) => (
               <GameCard key={g.path} game={g} index={i} onPlay={() => navigate(g.path)} />
             ))}
           </div>

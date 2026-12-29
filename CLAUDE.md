@@ -7,7 +7,8 @@
 技術棧：Vite + React + `react-router-dom`（**HashRouter**）+ Mantine + framer-motion，測試用 vitest + @testing-library/react。
 
 - `src/App.jsx` — 所有路由；每個遊戲兩條 route：`/<game>`（設定頁）與 `/<game>/play`（遊戲頁）。新增遊戲要在這裡註冊 import + 兩條 `<Route>`。
-- `src/pages/Lobby.jsx` — 首頁遊戲選單。
+- `src/pages/Lobby.jsx` — 首頁遊戲選單。最近玩過的排最前面（`src/utils/recentGames.js`，localStorage key `hunter.recent.v1`），其餘照 `GAMES` 順序。
+  紀錄由 `App.jsx` 的 `RecentGameTracker` 看網址統一寫入：進 `/<game>/play` 才算玩過；**沒有設定頁的遊戲要加進 `NO_SETTINGS`**。
 - `src/games/<game>/` — **每個遊戲固定四檔**：
   - `Settings.jsx` — 用共用 `SettingsPage` + `settings` 陣列宣告式產生選項，`onStart` 用 `navigate('/<game>/play', { state })` 帶設定進遊戲。
   - `Game.jsx` — 從 `location.state` 解構設定（**都給預設值**以向後相容），呼叫 `useGame`，渲染題目/選項/結果。

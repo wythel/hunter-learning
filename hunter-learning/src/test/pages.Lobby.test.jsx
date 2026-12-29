@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
@@ -30,6 +30,7 @@ vi.mock('react-router-dom', async () => {
 import Lobby from '../pages/Lobby';
 import { POKEMON_ROSTER } from '../utils/pokemonRoster';
 import { pokemonSprite } from '../utils/pokemon';
+import { recordPlayed } from '../utils/recentGames';
 
 function renderLobby() {
   return render(
@@ -41,7 +42,20 @@ function renderLobby() {
   );
 }
 
+beforeEach(() => localStorage.clear());
+
 describe('Lobby page', () => {
+  it('lists recently played games first, the rest in the default order', () => {
+    recordPlayed('/word-hunt');
+    recordPlayed('/reading-quiz');
+    renderLobby();
+    const cards = screen.getAllByRole('button').map(b => b.textContent);
+    const at = (title) => cards.findIndex(t => t.includes(title));
+    expect(at('閱讀小書')).toBeLessThan(at('看圖認字'));
+    expect(at('看圖認字')).toBeLessThan(at('算數大戰'));
+    expect(at('算數大戰')).toBeLessThan(at('連鎖算數'));
+  });
+
   it('renders Hunter 學習遊戲 title', () => {
     renderLobby();
     expect(screen.getByText('Hunter 學習遊戲')).toBeInTheDocument();
