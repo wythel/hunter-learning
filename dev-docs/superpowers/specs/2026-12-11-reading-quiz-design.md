@@ -305,3 +305,45 @@ Hunter 小一 Term 1 的成績單（Learning Update，2026-12-10）寫：
 - 晚上的故事，每張有窗戶的圖都要寫窗外是夜空。
 - 數量要寫死："exactly five … in total"；只要一隻時加 "only one duckling in the whole picture"。
 - 「走去圖書館」要寫 "seen from behind, going toward the door"，不然會畫成走出來。
+
+## Green 故事書 Book 41–50（2026-12-31，家長審過文字）
+
+每本 7 題（6 題選擇＋1 題排順序），15 頁（Book 49 是 16 頁）：
+
+- **PM 12**
+  - Book 41 Pip Goes to School（214 字）：Pip 溜出門跟到學校，被准許留下來聽故事
+  - Book 42 The Sandwich Thief（213 字）：野餐的三明治不見了，Pip 被冤枉，靠腳印找到浣熊
+  - Book 43 Mia Learns to Swim（217 字）：Mia 怕水，一步一步學會游泳
+  - Book 44 The Sleepover（213 字）：Sam 來過夜想家，Ben 把舊熊借他
+- **PM 13**
+  - Book 45 Who Ate the Carrots?（225 字）：紅蘿蔔一直少，晚上守著發現是兔子一家
+  - Book 46 The School Play（222 字）：Ben 只演一棵樹，結果撐住了快倒的磚屋
+  - Book 47 Stuck in the Elevator（219 字）：電梯卡住、寶寶大哭，Mia 扮機器人逗笑他
+- **PM 14**
+  - Book 48 Too Many Tomatoes（233 字）：番茄吃不完，拿去跟鄰居分享，換回蛋、蜂蜜和麵包
+  - Book 49 The Whale Trip（238 字）：坐船等了很久，終於看到虎鯨
+  - Book 50 Grandma's Treasure Hunt（235 字）：三個謎語找寶藏，找到奶奶的舊相簿
+
+**新配角的外觀描述**（沒有參考圖，畫續集時照抄）
+- Grandma：`kind old woman, short wavy silver hair, no glasses, lavender cardigan over a white blouse, long grey skirt`
+- Uncle Jack：`man, short black hair, short black beard, no glasses, green sweater`
+- 游泳老師 Amy：`young woman, short blonde hair, red long-sleeved swim shirt, black swim shorts`
+- Sam 的媽媽：`woman with long curly brown hair, light brown skin, orange dress`
+- 電梯裡的女人和寶寶：`young woman (long straight brown hair, pink coat)`、`baby boy (light-blue romper, a little tuft of brown hair)`
+- Mr. Lee：`old man, white hair, straw hat, blue overalls`；Mrs. Hill：`old woman, grey hair in a bun, yellow apron over a blue dress`
+- 賞鯨船船長：`woman, blonde hair in a braid, white captain hat, navy jacket`
+- 班級老師（前面的書也出現過）要加眼鏡：`woman, curly brown hair, round glasses, orange cardigan, a whistle around her neck`。不寫的話有時戴、有時沒戴。
+- 睡衣：Ben `blue-and-white striped long pajamas`、Sam `plain green long pajamas`；泳衣：Mia `yellow swim shirt with white dots and yellow swim shorts`
+
+**插圖注意事項**（161 張＋32 張重畫，每張 0.5 credit）
+- 下雨天的故事，每張有窗戶的圖都要寫 `grey sky and raindrops running down the window`，不寫就會出太陽。
+- 鐘面的時間畫不準（九點畫成 8:30）。文字有說幾點時，寫 `no clock`，不要畫鐘。
+- Ben 家是淺綠木牆、白色門廊、棕色大門。鄰居的房子要寫別的顏色，不然每家都長得一樣。
+- 學校寫 `no flag, no flagpole`（不寫會出現美國國旗）；教室寫 `no posters, no board`（不寫牆上會有字母）。
+- 船、睡袋、餅乾盒這種會重複出現的東西，每頁都要重寫外觀。
+- 「嘴在水裡吹泡泡」要寫水面在鼻子下面、嘴和下巴在水下，不然泡泡會飄在空中。
+- 「缺門牙」只寫 missing 會反過來畫出兩顆門牙，要描述成「上排中間一個空的黑洞、左右各一顆小牙」。
+- 客廳場景常會自己多出一隻貓，要寫 `no cat`。
+
+**Higgsfield 的用法**：批次工具（`generate_image_batch`、`jobs_wait`）的陣列參數會被拒絕。
+改成一次送很多個 `generate_image`，prompt 放 sandbox 的 JSON 檔用 `{"ref": "sandbox:~/g/q.json#/4103"}` 帶入，再用 `show_generations` 拿網址。

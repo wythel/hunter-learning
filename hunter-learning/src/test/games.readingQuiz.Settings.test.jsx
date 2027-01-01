@@ -32,13 +32,14 @@ beforeEach(() => {
 const showLevel3 = () => fireEvent.click(screen.getByRole('button', { name: /PM 3–5/ }));
 
 describe('ReadingQuizSettings — choosing a book', () => {
-  it('opens on the highest band (Green, PM 12–14) with its four books', () => {
+  it('opens on the highest band (Green, PM 12–14) with its fourteen books', () => {
     renderSettings();
     expect(screen.getByRole('button', { name: /Green/ })).toHaveTextContent('PM 12–14');
     expect(screen.getByRole('button', { name: /The Lost Mitten/ })).toHaveTextContent('Book 23 · PM 13');
     expect(screen.getByRole('button', { name: /Pip's Sore Paw/ })).toHaveTextContent('Book 26 · PM 12');
+    expect(screen.getByRole('button', { name: /The Whale Trip/ })).toHaveTextContent('Book 49 · PM 14');
     expect(screen.queryByRole('button', { name: /Pip and the Kitten/ })).toBeNull();
-    expect(screen.getAllByTestId('book-cover')).toHaveLength(4);
+    expect(screen.getAllByTestId('book-cover')).toHaveLength(14);
   });
 
   it('lists the twenty-two Yellow (PM 6–8) books with their own levels', () => {

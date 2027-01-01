@@ -28,7 +28,9 @@ describe('booksForLevel', () => {
   it('returns books of one official level sorted by number, and [] for a level with no books', () => {
     const nums = booksForLevel(5).map(b => b.number);
     expect(nums).toEqual([1, 3, 4, 5, 6, 7, 8, 9, 10, 27, 28, 29, 30]);
-    expect(booksForLevel(12).map(b => b.number)).toEqual([24, 25, 26]);
+    expect(booksForLevel(12).map(b => b.number)).toEqual([24, 25, 26, 41, 42, 43, 44]);
+    expect(booksForLevel(13).map(b => b.number)).toEqual([23, 45, 46, 47]);
+    expect(booksForLevel(14).map(b => b.number)).toEqual([48, 49, 50]);
     expect(booksForLevel(2)).toEqual([]);
   });
 });
